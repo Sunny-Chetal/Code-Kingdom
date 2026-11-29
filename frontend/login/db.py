@@ -122,6 +122,54 @@ def mark_minigame_completed(username: str, minigame_id: str) -> list[str]:
         ).fetchone()
         return row[0] if row else []
 
+# What a student earns for passing a challenge, by the question's difficulty.
+# Gold must match DIFFICULTY_REWARDS in backend/services/core/models.py (shown on the admin page).
+CHALLENGE_REWARDS = {
+    "easy": {"gold": 25, "wood": 10, "gems": 0},
+    "medium": {"gold": 50, "wood": 20, "gems": 0},
+    "hard": {"gold": 100, "wood": 40, "gems": 1},
+}
+
+def get_challenge_reward(conn, minigame_id: str) -> dict | None:  # Looks up the reward for a challenge by its slug.
+    # The coding_questions table belongs to the core service, so it may not exist yet on a fresh database.
+    table = conn.execute("SELECT to_regclass('public.coding_questions')").fetchone()[0]
+    if table is None:
+        return None
+    row = conn.execute("SELECT difficulty FROM coding_questions WHERE slug = %s", (minigame_id,)).fetchone()
+    return CHALLENGE_REWARDS.get(row[0]) if row else None
+
+def complete_minigame(username: str, minigame_id: str) -> dict:
+    # Saves a passed challenge and adds its reward to the student's balances.
+    with psycopg.connect(DB_URI) as conn:
+        conn.execute("INSERT INTO users.stats (username) VALUES (%s) ON CONFLICT (username) DO NOTHING", (username,))
+        completed_ids = conn.execute(
+            "SELECT COALESCE(minigames, ARRAY[]::VARCHAR(40)[]) FROM users.stats WHERE username = %s",
+            (username,)
+        ).fetchone()[0]
+
+        reward = get_challenge_reward(conn, minigame_id)
+        earned = reward or {"gold": 0, "wood": 0, "gems": 0}  # Unknown challenges are saved without a reward.
+        # Only add the challenge ID once, so it is not listed twice after a replay.
+        new_ids = completed_ids if minigame_id in completed_ids else completed_ids + [minigame_id]
+        conn.execute(
+            """
+            UPDATE users.stats
+            SET minigames = %s::VARCHAR(40)[],
+                gold = gold + %s, wood = wood + %s, gems = gems + %s
+            WHERE username = %s
+            """,
+            (new_ids, earned["gold"], earned["wood"], earned["gems"], username)
+        )
+
+        row = conn.execute(
+            "SELECT minigames, gold, gems, wood FROM users.stats WHERE username = %s", (username,)
+        ).fetchone()
+        return {
+            "completed_minigame_ids": row[0],
+            "reward": reward,  # None when nothing was earned.
+            "resources": {"gold": row[1], "gems": row[2], "wood": row[3]},
+        }
+
 def mark_tutorial_completed(username: str, tutorial_id: str) -> list[str]:
     # Updates the account's completion array without adding duplicate tutorial IDs.
     with psycopg.connect(DB_URI) as conn:
