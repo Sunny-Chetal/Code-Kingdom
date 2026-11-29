@@ -228,6 +228,16 @@ The frontend should display:
 
 This confirms communication between the React frontend, FastAPI gateway, core service, and PostgreSQL database.
 
+#### Make an Administrator Account
+
+New accounts are students. To let an account manage coding questions, sign up normally, then run this in the database (replace `your_username`):
+
+```sql
+UPDATE users.login SET role = 'Admin' WHERE username = 'your_username';
+```
+
+Administrators see an **Open Admin Dashboard** button after signing in and an **Admin Dashboard** button in the game. Students who open `/admin` are told the page is for administrators only, and the gateway refuses to create, edit, or delete questions for anyone who is not an administrator.
+
 ### 7. Stop the Application
 
 From the project root, execute:

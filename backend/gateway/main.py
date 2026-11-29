@@ -80,6 +80,31 @@ async def forward_to_core(method: str, path: str, payload: dict | None = None):
     return response.json()
 
 
+async def get_signed_in_user(cookie: str) -> dict:  # Asks the login service who owns this login cookie.
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{LOGIN_SERVICE_URL}/api/me", headers={"Cookie": cookie})
+    except httpx.RequestError:
+        raise HTTPException(status_code=502, detail="Login service unavailable")
+
+    if response.is_error:
+        raise HTTPException(status_code=401, detail="Sign in as an administrator to manage questions.")
+    try:
+        return response.json()
+    except ValueError:
+        raise HTTPException(status_code=502, detail="Login service returned an invalid user response")
+
+
+async def require_admin(request: Request):  # Stops anyone who is not an administrator from changing questions.
+    cookie = request.headers.get("cookie")
+    if not cookie:
+        raise HTTPException(status_code=401, detail="Sign in as an administrator to manage questions.")
+
+    user = await get_signed_in_user(cookie)
+    if not isinstance(user, dict) or user.get("role") != "Admin":
+        raise HTTPException(status_code=403, detail="Only administrators can manage questions.")
+
+
 @app.get("/api/coding-questions")
 async def list_questions():
     return await forward_to_core("GET", "/coding-questions")
@@ -144,15 +169,18 @@ async def get_question(question_id: int):
 
 
 @app.post("/api/coding-questions", status_code=201)
-async def create_question(new_question: CodingQuestionCreate):
+async def create_question(new_question: CodingQuestionCreate, request: Request):
+    await require_admin(request)
     return await forward_to_core("POST", "/coding-questions", new_question.model_dump())
 
 
 @app.patch("/api/coding-questions/{question_id}")
-async def update_question(question_id: int, changes: CodingQuestionUpdate):
+async def update_question(question_id: int, changes: CodingQuestionUpdate, request: Request):
+    await require_admin(request)
     return await forward_to_core("PATCH", f"/coding-questions/{question_id}", changes.model_dump(exclude_unset=True))
 
 
 @app.delete("/api/coding-questions/{question_id}", status_code=204)
-async def delete_question(question_id: int):
+async def delete_question(question_id: int, request: Request):
+    await require_admin(request)
     return await forward_to_core("DELETE", f"/coding-questions/{question_id}")
