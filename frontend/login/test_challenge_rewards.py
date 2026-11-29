@@ -4,7 +4,7 @@ import psycopg
 import db
 
 # =========================================================
-# Challenge Rewards (CK-32)
+# Challenge Rewards (CK-32) and No Repeat Rewards (CK-33)
 # =========================================================
 
 def make_student():
@@ -42,6 +42,17 @@ def test_reward_matches_difficulty():  # CK-32
 
     assert result["reward"] == {"gold": 100, "wood": 40, "gems": 1}
     assert result["resources"] == {"gold": 125, "gems": 1, "wood": 50}
+
+def test_replaying_a_challenge_gives_no_reward():  # CK-33
+    username = make_student()
+    slug = make_question("easy")
+    db.complete_minigame(username, slug)
+
+    replay = db.complete_minigame(username, slug)
+
+    assert replay["reward"] is None
+    assert replay["resources"] == {"gold": 25, "gems": 0, "wood": 10}  # Unchanged after the replay.
+    assert replay["completed_minigame_ids"].count(slug) == 1  # Not saved twice.
 
 def test_unknown_challenge_is_saved_without_a_reward():  # CK-32
     username = make_student()

@@ -93,9 +93,10 @@ export default function ChallengeExperience({isOpen, onClose}) {
 			const savedProgress = await markMinigameCompleted(challengeId)
 			setCompletedChallengeIds(savedProgress.completed_minigame_ids)
 			setActiveChallenge(null)
+			// Rewards are only given the first time a challenge is passed.
 			setRewardMessage(savedProgress.reward
 				? `Challenge complete! You earned ${describeReward(savedProgress.reward)}!`
-				: 'Challenge complete!')
+				: 'Challenge complete! Rewards are only given the first time.')
 
 			try {
 				setProgression(await getProgressionQuestions())
