@@ -372,8 +372,8 @@ def get_minigame_progress(request: Request):
 @app.put("/api/minigame-progress")
 def save_minigame_progress(request: Request, completion: MinigameCompletionRequest):
     username = require_signed_in_username(request)
-    completed_ids = db.mark_minigame_completed(username, completion.minigame_id)
-    return {"completed_minigame_ids": completed_ids}
+    # Also awards the challenge's reward to the student (CK-32).
+    return db.complete_minigame(username, completion.minigame_id)
 
 
 @app.get("/reset-password", response_class=HTMLResponse)

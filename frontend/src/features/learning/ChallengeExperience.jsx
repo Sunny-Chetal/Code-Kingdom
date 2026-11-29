@@ -16,6 +16,8 @@ export default function ChallengeExperience({isOpen, onClose}) {
 	const [challengeDrafts, setChallengeDrafts] = useState({})
 	const [progressError, setProgressError] = useState('')
 	const [isLoading, setIsLoading] = useState(true)
+	// Shown after a challenge is passed, e.g. "You earned 25 gold and 10 wood!"
+	const [rewardMessage, setRewardMessage] = useState('')
 
 	useEffect(() => {
 		if (!isOpen) {
@@ -50,7 +52,16 @@ export default function ChallengeExperience({isOpen, onClose}) {
 
 	const completedQuestions = progression?.completed_questions ?? []
 
+	// Turns {gold: 25, wood: 10, gems: 0} into "25 gold and 10 wood", skipping anything that is 0.
+	function describeReward(reward) {
+		const parts = ['gold', 'wood', 'gems']
+			.filter(resource => reward[resource] > 0)
+			.map(resource => `${reward[resource]} ${resource}`)
+		return parts.join(' and ')
+	}
+
 	function startChallenge(question) {
+		setRewardMessage('')
 		const challenge = {
 			id: question.slug,
 			title: question.title,
@@ -82,6 +93,9 @@ export default function ChallengeExperience({isOpen, onClose}) {
 			const savedProgress = await markMinigameCompleted(challengeId)
 			setCompletedChallengeIds(savedProgress.completed_minigame_ids)
 			setActiveChallenge(null)
+			setRewardMessage(savedProgress.reward
+				? `Challenge complete! You earned ${describeReward(savedProgress.reward)}!`
+				: 'Challenge complete!')
 
 			try {
 				setProgression(await getProgressionQuestions())
@@ -109,6 +123,7 @@ export default function ChallengeExperience({isOpen, onClose}) {
 			title={activeChallenge?.title ?? 'Challenges'}
 		>
 			{progressError && <p className="mb-3 text-red-300" role="alert">{progressError}</p>}
+			{rewardMessage && !activeChallenge && <p className="mb-3 font-semibold" role="status">{rewardMessage}</p>}
 			{activeChallenge ? (
 				<CodingMinigame
 					key={activeChallenge.id}
