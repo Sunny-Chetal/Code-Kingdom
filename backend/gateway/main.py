@@ -3,7 +3,7 @@ import httpx
 from dotenv import load_dotenv
 from urllib.parse import urlencode
 
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from services.core.schemas import ChallengeSubmission, CodingQuestionCreate, CodingQuestionUpdate
 
@@ -11,13 +11,15 @@ load_dotenv()
 
 app = FastAPI(title="Code Kingdom API Gateway")
 CORE_SERVICE_URL = os.getenv("CORE_SERVICE_URL", "http://127.0.0.1:8001")
+LOGIN_SERVICE_URL = os.getenv("LOGIN_SERVICE_URL", "http://127.0.0.1:8002").rstrip("/")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173",
                    "http://127.0.0.1:4173", ],
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
+    allow_credentials=True,
 )
 
 @app.get("/health")
@@ -85,8 +87,55 @@ async def list_questions():
 
 # Declared before /api/coding-questions/{question_id} so "progression" is not read as a question ID.
 @app.get("/api/coding-questions/progression")
-async def get_progression(completed: list[str] = Query(default=[])):
-    return await forward_to_core("GET", "/coding-questions/progression?" + urlencode({"completed": completed}, doseq=True))
+async def get_progression(request: Request):
+    # Load progress through the login service so the browser cannot choose completed IDs.
+    cookie = request.headers.get("cookie")
+    if not cookie:
+        raise HTTPException(status_code=401, detail="Sign in to view challenge progression.")
+
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            progress_response = await client.get(
+                f"{LOGIN_SERVICE_URL}/api/minigame-progress",
+                headers={"Cookie": cookie},
+            )
+    except httpx.RequestError:
+        raise HTTPException(status_code=502, detail="Login service unavailable")
+
+    try:
+        progress_body = progress_response.json()
+    except ValueError:
+        raise HTTPException(
+            status_code=502,
+            detail="Login service returned an invalid progress response",
+        )
+
+    if progress_response.is_error:
+        detail = (
+            progress_body.get("detail", "Could not load minigame progress")
+            if isinstance(progress_body, dict)
+            else "Could not load minigame progress"
+        )
+        raise HTTPException(status_code=progress_response.status_code, detail=detail)
+
+    completed_ids = (
+        progress_body.get("completed_minigame_ids")
+        if isinstance(progress_body, dict)
+        else None
+    )
+    if not isinstance(completed_ids, list) or not all(
+        isinstance(challenge_id, str) for challenge_id in completed_ids
+    ):
+        raise HTTPException(
+            status_code=502,
+            detail="Login service returned invalid minigame progress",
+        )
+
+    query = urlencode({"completed": completed_ids}, doseq=True)
+    return await forward_to_core(
+        "GET",
+        f"/coding-questions/progression?{query}",
+    )
 
 
 @app.get("/api/coding-questions/{question_id}")
