@@ -3,7 +3,7 @@ import DebugOverlay from '../features/debug/DebugOverlay'
 import KingdomInteractions from '../features/kingdom/KingdomInteractions'
 import {useState} from "react";
 import {useEffect} from "react";
-import {getKingdomState} from "../services/api.js";
+import {getCurrentUser, getKingdomState} from "../services/api.js";
 
 export default function KingdomDashboard() {
 	//Store the loaded resources and building names, plus loading and error states
@@ -12,6 +12,17 @@ export default function KingdomDashboard() {
 	const [loadError, setLoadError] = useState(null)
 	//Changing the retry count runs the loading effect again
 	const [retryCount, setRetryCount] = useState(0)
+	//True when the signed-in user is an administrator, so the game can link to the admin dashboard
+	const [isAdmin, setIsAdmin] = useState(false)
+
+	//Check the user's role once; students just never see the admin button
+	useEffect(() => {
+		const controller = new AbortController();
+		getCurrentUser(controller.signal)
+			.then(user => setIsAdmin(user.role === 'Admin'))
+			.catch(() => setIsAdmin(false));
+		return () => controller.abort();
+	}, []);
 
 	//Load saved progress when the dashboard opens or the user retries
 	useEffect(() => {
@@ -103,6 +114,14 @@ export default function KingdomDashboard() {
 			<PhaserGame savedKingdom={kingdomState} />
 			<KingdomInteractions />
 			<DebugOverlay />
+			{isAdmin && (
+				<a
+					href="/admin"
+					className="fixed right-4 top-4 z-50 rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+				>
+					Admin Dashboard
+				</a>
+			)}
 		</main>
 	)
 }
