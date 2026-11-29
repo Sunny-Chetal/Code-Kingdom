@@ -372,7 +372,7 @@ def get_minigame_progress(request: Request):
 @app.put("/api/minigame-progress")
 def save_minigame_progress(request: Request, completion: MinigameCompletionRequest):
     username = require_signed_in_username(request)
-    # Also awards the challenge's reward to the student (CK-32).
+    # Also awards the challenge's reward the first time it is passed (CK-32), never on replays (CK-33).
     return db.complete_minigame(username, completion.minigame_id)
 
 
