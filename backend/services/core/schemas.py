@@ -49,3 +49,4 @@ class ProgressionRead(BaseModel):
     level: int  # The tier the student is currently working through.
     all_completed: bool  # True when every question in every tier is completed.
     questions: list[CodingQuestionRead]
+    completed_questions: list[CodingQuestionRead]

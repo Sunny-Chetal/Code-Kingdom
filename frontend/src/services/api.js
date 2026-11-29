@@ -142,10 +142,8 @@ export function getCodingQuestions() {
 }
 
 // Questions for the student's current tier, worked out from the challenges they have completed.
-export function getProgressionQuestions(completedIds) {
-	const params = new URLSearchParams()
-	completedIds.forEach(id => params.append('completed', id))
-	return questionRequest(`/progression?${params}`)
+export function getProgressionQuestions() {
+    return questionRequest('/progression', {credentials: 'include'})
 }
 
 export function createCodingQuestion(question) {

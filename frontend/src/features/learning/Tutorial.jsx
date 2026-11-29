@@ -29,8 +29,6 @@ export default function Tutorial({
 	tutorial,
 	completedTutorialIds,
 	onComplete,
-	onStartChallenge,
-	hasChallengeDraft,
 	completedTutorials = [],
 	onReplayTutorial,
 	isReplay = false,
@@ -78,15 +76,7 @@ export default function Tutorial({
 					<Button onClick={onReturnToCurrent}>Return to current learning</Button>
 				</div>
 			) : isCompleted ? (
-				<div className="mt-4">
-					<p className="mb-3">
-						Tutorial completed
-					</p>
-
-					<Button onClick={onStartChallenge}>
-						{hasChallengeDraft ? 'Resume challenge' : 'Start challenge'}
-					</Button>
-				</div>
+				<p role="status" className="mt-4">Tutorial completed.</p>
 			) : (
 				isLastStep && (
 					<div className="mt-4">
