@@ -171,7 +171,7 @@ function MyTimer() {
 	const seconds = String(secondsRemaining % 60).padStart(2, '0')
 
 	// Uncomment this To be able to see the timer In game
-	/*return (
+	return (
 		<div className="absolute right-4 top-4 z-50 rounded bg-slate-950/80 px-3 py-2 font-mono text-lg text-white">
 			<div role="timer" aria-live="off">
 				{minutes}:{seconds}
@@ -179,5 +179,5 @@ function MyTimer() {
 			{saveError && <p role="alert">Save failed: {saveError}</p>}
 		</div>
 	)
-	*/
+	
 }
