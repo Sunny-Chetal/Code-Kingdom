@@ -9,10 +9,10 @@ const roles = {
 	vendor: {title: 'Vendor', message: "I’m the vendor. I run the market and help keep the kingdom supplied."},
 	farmer: {title: 'Farmer', message: "I’m the farmer. I tend the farm and grow food for the kingdom."},
 	wizard: {title: 'Wizard', message: "I’m the wizard. I study magic in the tower and share what I learn."},
-	artisan: {title: 'Artisan', message: "I’m the artisan. I work in the workshop, crafting and repairing things for the kingdom."}
+	artisan: {title: 'Artisan', message: "I’m the artisan. I work in the workshop, crafting and repairing things for the kingdom.", canOpenBuildingShop: true}
 }
 
-export default function NPCRoleDialogue({onOpenTutorial, onOpenChallenges}) {
+export default function NPCRoleDialogue({onOpenTutorial, onOpenChallenges, onOpenBuildingShop}) {
 	const [dialogue, setDialogue] = useState(null)
 	const modal = useRef(null)
 	const openExperienceOnCloseRef = useRef(null) // Remembers which window to open after the dialogue closes.
@@ -40,6 +40,11 @@ export default function NPCRoleDialogue({onOpenTutorial, onOpenChallenges}) {
 	function requestExperience(openExperience) {
 		openExperienceOnCloseRef.current = openExperience
 		modal.current.close()
+	}
+
+	function requestBuildingShop(){
+		//Open the shop after the dialogue closes
+		requestExperience(onOpenBuildingShop)
 	}
 
 	function closeDialogue() {
@@ -72,6 +77,11 @@ export default function NPCRoleDialogue({onOpenTutorial, onOpenChallenges}) {
 				{dialogue?.canOpenTutorial && onOpenTutorial && (
 					<Button onClick={() => requestExperience(onOpenTutorial)}>
 						Open tutorial
+					</Button>
+				)}
+				{dialogue?.canOpenBuildingShop && onOpenBuildingShop && (
+					<Button onClick={requestBuildingShop}>
+						View buildings
 					</Button>
 				)}
 
