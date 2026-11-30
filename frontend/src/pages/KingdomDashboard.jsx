@@ -3,7 +3,7 @@ import DebugOverlay from '../features/debug/DebugOverlay'
 import KingdomInteractions from '../features/kingdom/KingdomInteractions'
 import {useEffect, useRef, useState} from 'react'
 import {getKingdomState, saveKingdomState, getCurrentUser} from '../services/api.js'
-const TIMER_DURATION_SECONDS = 60 * 10
+const TIMER_DURATION_SECONDS = 30 * 1
 import ResourceBalance from '../features/kingdom/ResourceBalance'
 
 export default function KingdomDashboard() {
