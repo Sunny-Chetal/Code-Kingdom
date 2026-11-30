@@ -1,21 +1,8 @@
-// Tutorials are listed in progression order; each includes its challenge and ordered steps.
+// Tutorials are listed in progression order; each includes ordered steps.
 export default [
 	{
 		id: 'variables-introduction',
 		title: 'Introduction to Variables',
-		challenge: {
-			id: 'variables-challenge',
-			title: 'Variables Challenge',
-			description: 'Create a variable named gold with a value of 100, add 25 to it, then print gold.',
-			starterCode: '',
-			checks: {
-				variables: {
-					gold: 125,
-				},
-				printedVariables: ['gold'],
-				output: '125',
-			},
-		},
 		steps: [
 			{
 				title: 'Introduction to Variables',
@@ -32,19 +19,6 @@ export default [
 	{
 		id: 'strings-introduction',
 		title: 'Introduction to Strings',
-		challenge: {
-			id: 'strings-challenge',
-			title: 'Strings Challenge',
-			description: 'Create a variable named kingdom with the value "Code Kingdom", then print it.',
-			starterCode: '',
-			checks: {
-				variables: {
-					kingdom: 'Code Kingdom',
-				},
-				printedVariables: ['kingdom'],
-				output: 'Code Kingdom',
-			},
-		},
 		steps: [
 			{
 				title: 'Storing Text',
@@ -56,17 +30,6 @@ export default [
 	{
 		id: 'arithmetic-introduction',
 		title: 'Working with Numbers',
-		challenge: {
-			id: 'arithmetic-challenge',
-			title: 'Kingdom Treasury',
-			description: 'Your kingdom has 100 gold and earns 25 more. Store the total in a variable named gold, then print it.',
-			starterCode: '',
-			checks: {
-				variables: {gold: 125},
-				printedVariables: ['gold'],
-				output: '125',
-			},
-		},
 		steps: [
 			{
 				title: 'Adding Resources',
@@ -83,17 +46,6 @@ export default [
 	{
 		id: 'joining-strings',
 		title: 'Joining Strings',
-		challenge: {
-			id: 'joining-strings-challenge',
-			title: 'Welcome to the Kingdom',
-			description: 'Store the text "Welcome to Code Kingdom" in a variable named greeting, then print it.',
-			starterCode: '',
-			checks: {
-				variables: {greeting: 'Welcome to Code Kingdom'},
-				printedVariables: ['greeting'],
-				output: 'Welcome to Code Kingdom',
-			},
-		},
 		steps: [
 			{
 				title: 'Combining Text',
@@ -110,17 +62,6 @@ export default [
 	{
 		id: 'comparisons-introduction',
 		title: 'Comparing Values',
-		challenge: {
-			id: 'comparisons-challenge',
-			title: 'Can You Afford a Tower?',
-			description: 'You have 100 gold and a tower costs 75. Store whether your gold is greater than or equal to the cost in can_build, then print can_build.',
-			starterCode: '',
-			checks: {
-				variables: {can_build: true},
-				printedVariables: ['can_build'],
-				output: 'True',
-			},
-		},
 		steps: [
 			{
 				title: 'True or False',
