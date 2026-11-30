@@ -9,7 +9,7 @@ import {
 } from '../../services/api'
 
 // Shows database challenges and replay options in the Knight's separate window.
-export default function ChallengeExperience({isOpen, onClose}) {
+export default function ChallengeExperience({isOpen, onClose, onResourcesChange}) {
 	const [completedChallengeIds, setCompletedChallengeIds] = useState([])
 	const [progression, setProgression] = useState(null)
 	const [activeChallenge, setActiveChallenge] = useState(null)
@@ -91,6 +91,10 @@ export default function ChallengeExperience({isOpen, onClose}) {
 		setProgressError('')
 		try {
 			const savedProgress = await markMinigameCompleted(challengeId)
+            //Update the displayed balances after the server saves progress
+            if (savedProgress.resources) {
+                onResourcesChange?.(savedProgress.resources)
+            }
 			setCompletedChallengeIds(savedProgress.completed_minigame_ids)
 			setActiveChallenge(null)
 			// Rewards are only given the first time a challenge is passed.
