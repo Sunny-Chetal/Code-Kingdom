@@ -2,8 +2,9 @@ import PhaserGame from '../features/kingdom/PhaserGame'
 import DebugOverlay from '../features/debug/DebugOverlay'
 import KingdomInteractions from '../features/kingdom/KingdomInteractions'
 import {useEffect, useRef, useState} from 'react'
-import {getKingdomState, saveKingdomState} from '../services/api.js'
+import {getKingdomState, saveKingdomState, getCurrentUser} from '../services/api.js'
 const TIMER_DURATION_SECONDS = 60 * 10
+import ResourceBalance from '../features/kingdom/ResourceBalance'
 
 export default function KingdomDashboard() {
 	//Store the loaded resources and building names, plus loading and error states
@@ -12,6 +13,17 @@ export default function KingdomDashboard() {
 	const [loadError, setLoadError] = useState(null)
 	//Changing the retry count runs the loading effect again
 	const [retryCount, setRetryCount] = useState(0)
+	//True when the signed-in user is an administrator, so the game can link to the admin dashboard
+	const [isAdmin, setIsAdmin] = useState(false)
+
+	//Check the user's role once; students just never see the admin button
+	useEffect(() => {
+		const controller = new AbortController();
+		getCurrentUser(controller.signal)
+			.then(user => setIsAdmin(user.role === 'Admin'))
+			.catch(() => setIsAdmin(false));
+		return () => controller.abort();
+	}, []);
 
 	//Load saved progress when the dashboard opens or the user retries
 	useEffect(() => {
@@ -49,6 +61,17 @@ export default function KingdomDashboard() {
 		};
 	}, [retryCount]);
 
+
+    function updateResources(resources) {
+        //Use the confirmed balances returned by the server
+        setKingdomState(previousState => {
+            if (!previousState) {
+                return previousState;
+            }
+
+            return {...previousState, resources};
+        });
+    }
 
 	function retryLoading() {
 		setIsLoading(true);
@@ -99,11 +122,19 @@ export default function KingdomDashboard() {
 	}
 
 	return (
-		<main className="relative h-dvh w-full overflow-hidden">
-			<PhaserGame />
-			<KingdomInteractions />
+		<main className="h-dvh w-full overflow-hidden">
+			<PhaserGame savedKingdom={kingdomState} />
+			<KingdomInteractions onResourcesChange={updateResources} />
+			<ResourceBalance resources={kingdomState.resources} />
 			<DebugOverlay />
-			<MyTimer />
+			{isAdmin && (
+				<a
+					href="/admin"
+					className="fixed right-4 top-4 z-50 rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+				>
+					Admin Dashboard
+				</a>
+			)}
 		</main>
 	)
 }

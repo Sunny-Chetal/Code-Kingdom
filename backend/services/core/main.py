@@ -109,6 +109,11 @@ def get_progression(completed: list[str] = Query(default=[])):  # Questions for 
                 level=level,
                 all_completed=all_completed,
                 questions=[CodingQuestionRead.model_validate(question) for question in level_questions],
+                completed_questions=[
+                    CodingQuestionRead.model_validate(question)
+                    for question in questions
+                    if question.slug in completed
+                ],
             )
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Could not load the coding questions")

@@ -274,6 +274,11 @@ def dashboard(request: Request):
     # Match the game hostname to the portal so the login session is sent with progress requests.
     game_url = GAME_URL or f"{request.url.scheme}://{request.url.hostname}:5173"
     game_url = escape(game_url, quote=True)
+    # Administrators also get a button to the question admin dashboard inside the game.
+    admin_button = (
+        f'<a class="btn" href="{game_url}/admin">Open Admin Dashboard &rarr;</a>'
+        if user["role"] == "Admin" else ""
+    )
 
     content = f"""
         <h1>Kingdom Dashboard</h1>
@@ -282,6 +287,9 @@ def dashboard(request: Request):
         
         <div style="margin: 28px 0 16px;">
             <a class="btn" href="{game_url}">Enter Code Kingdom Game &rarr;</a>
+        </div>
+        <div style="margin: 0 0 16px;">
+            {admin_button}
         </div>
 
         <div class="footer-link">
@@ -304,6 +312,15 @@ def require_signed_in_username(request: Request) -> str:
     if not username:
         raise HTTPException(status_code=401, detail="Sign in to save progress.")
     return username
+
+@app.get("/api/me")
+def get_current_user(request: Request):  # Tells the game who is signed in and whether they are an administrator.
+    username = require_signed_in_username(request)
+    user = db.get_user_by_username(username)
+    if not user:
+        request.session.clear()
+        raise HTTPException(status_code=401, detail="Please sign in again.")
+    return {"username": user["username"], "role": user["role"]}
 
 @app.get("/api/kingdom-state", response_model=KingdomStateResponse)
 def get_kingdom_state(request: Request):
@@ -355,8 +372,8 @@ def get_minigame_progress(request: Request):
 @app.put("/api/minigame-progress")
 def save_minigame_progress(request: Request, completion: MinigameCompletionRequest):
     username = require_signed_in_username(request)
-    completed_ids = db.mark_minigame_completed(username, completion.minigame_id)
-    return {"completed_minigame_ids": completed_ids}
+    # Also awards the challenge's reward the first time it is passed (CK-32), never on replays (CK-33).
+    return db.complete_minigame(username, completion.minigame_id)
 
 
 @app.get("/reset-password", response_class=HTMLResponse)

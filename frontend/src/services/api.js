@@ -25,6 +25,18 @@ export async function submitChallengeAnswer(challengeId, code) {
 }
 
 
+//Signed-in user
+//Returns {username, role}; role is 'Student' or 'Admin'
+export async function getCurrentUser(signal) {
+    const response = await fetch(getLoginApiBaseUrl() + '/me', {credentials: 'include', signal})
+    if (!response.ok) {
+        const error = new Error('HTTP ' + response.status)
+        error.status = response.status
+        throw error
+    }
+    return response.json()
+}
+
 //Kingdom State
 export async function getKingdomState(signal){
         const response = await fetch(getLoginApiBaseUrl() + '/kingdom-state', {
@@ -142,20 +154,19 @@ export function getCodingQuestions() {
 }
 
 // Questions for the student's current tier, worked out from the challenges they have completed.
-export function getProgressionQuestions(completedIds) {
-	const params = new URLSearchParams()
-	completedIds.forEach(id => params.append('completed', id))
-	return questionRequest(`/progression?${params}`)
+export function getProgressionQuestions() {
+    return questionRequest('/progression', {credentials: 'include'})
 }
 
+// Changing questions sends the login cookie so the gateway can check the user is an administrator.
 export function createCodingQuestion(question) {
-	return questionRequest('', {method: 'POST', body: JSON.stringify(question)})
+	return questionRequest('', {method: 'POST', body: JSON.stringify(question), credentials: 'include'})
 }
 
 export function updateCodingQuestion(id, changes) {
-	return questionRequest(`/${id}`, {method: 'PATCH', body: JSON.stringify(changes)})
+	return questionRequest(`/${id}`, {method: 'PATCH', body: JSON.stringify(changes), credentials: 'include'})
 }
 
 export function deleteCodingQuestion(id) {
-	return questionRequest(`/${id}`, {method: 'DELETE'})
+	return questionRequest(`/${id}`, {method: 'DELETE', credentials: 'include'})
 }

@@ -5,17 +5,17 @@ import '../learning/LearningPanels.css'
 
 const roles = {
 	librarian: {title: 'Librarian', message: "I’m the librarian. I look after the kingdom’s library and help you find knowledge.", canOpenTutorial: true,},
-	knight: {title: 'Knight', message: "I’m the knight. I guard the castle and protect the kingdom."},
+	knight: {title: 'Knight', message: "I’m the knight. I guard the castle and protect the kingdom.", canOpenChallenges: true},
 	vendor: {title: 'Vendor', message: "I’m the vendor. I run the market and help keep the kingdom supplied."},
 	farmer: {title: 'Farmer', message: "I’m the farmer. I tend the farm and grow food for the kingdom."},
 	wizard: {title: 'Wizard', message: "I’m the wizard. I study magic in the tower and share what I learn."},
-	artisan: {title: 'Artisan', message: "I’m the artisan. I work in the workshop, crafting and repairing things for the kingdom."}
+	artisan: {title: 'Artisan', message: "I’m the artisan. I work in the workshop, crafting and repairing things for the kingdom.", canOpenBuildingShop: true}
 }
 
-export default function NPCRoleDialogue({onOpenTutorial}) {
+export default function NPCRoleDialogue({onOpenTutorial, onOpenChallenges, onOpenBuildingShop}) {
 	const [dialogue, setDialogue] = useState(null)
 	const modal = useRef(null)
-	const openTutorialOnCloseRef = useRef(false) // Remembers whether closing should open learning.
+	const openExperienceOnCloseRef = useRef(null) // Remembers which window to open after the dialogue closes.
 
 	useEffect(() => {
 		const unsubscribe = onKingdomDialogue(({npcId}) => {
@@ -37,20 +37,24 @@ export default function NPCRoleDialogue({onOpenTutorial}) {
 		}
 	}, [dialogue])
 
-	function requestTutorial() {
-		openTutorialOnCloseRef.current = true
+	function requestExperience(openExperience) {
+		openExperienceOnCloseRef.current = openExperience
 		modal.current.close()
+	}
+
+	function requestBuildingShop(){
+		//Open the shop after the dialogue closes
+		requestExperience(onOpenBuildingShop)
 	}
 
 	function closeDialogue() {
 		setDialogue(null)
 		sendKingdomCommand({type: 'set-controls', enabled: true})
 
-		// Finish closing NPC dialogue before opening the learning window.
-		if (openTutorialOnCloseRef.current) {
-			openTutorialOnCloseRef.current = false
-			onOpenTutorial?.()
-		}
+		// Finish closing NPC dialogue before opening the selected window.
+		const openExperience = openExperienceOnCloseRef.current
+		openExperienceOnCloseRef.current = null
+		openExperience?.()
 	}
 
 	return (
@@ -71,8 +75,19 @@ export default function NPCRoleDialogue({onOpenTutorial}) {
 
 			<div className="npc-dialogue-actions">
 				{dialogue?.canOpenTutorial && onOpenTutorial && (
-					<Button onClick={requestTutorial}>
+					<Button onClick={() => requestExperience(onOpenTutorial)}>
 						Open tutorial
+					</Button>
+				)}
+				{dialogue?.canOpenBuildingShop && onOpenBuildingShop && (
+					<Button onClick={requestBuildingShop}>
+						View buildings
+					</Button>
+				)}
+
+				{dialogue?.canOpenChallenges && onOpenChallenges && (
+					<Button onClick={() => requestExperience(onOpenChallenges)}>
+						Open challenges
 					</Button>
 				)}
 

@@ -1,0 +1,99 @@
+/*Keep the building browser inside the tutorial frame*/
+.building-browser .building-introduction {
+    margin: 0 0 1rem;
+}
+
+/*Wrap the categories on smaller screens*/
+.building-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.building-categories button {
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+}
+
+.building-categories button[aria-pressed="true"] {
+    background: #49372f;
+    box-shadow: inset 0 0 0 2px #e5c68a;
+}
+
+.building-category-title {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #49372f;
+}
+
+/*Show three versions beside each other*/
+.building-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.building-card {
+    min-width: 0;
+    padding: 0.8rem;
+    border: 2px solid #806344;
+    background: #ecdbb5;
+    box-shadow: 0 3px 0 #ad8656;
+}
+
+/*Preserve the artwork proportions and pixel edges*/
+.building-artwork {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 11rem;
+    margin-bottom: 0.75rem;
+    background: #d5d2a7;
+    border: 1px solid #b3a16c;
+}
+
+.building-artwork img {
+    width: 100%;
+    height: 100%;
+    padding: 0.5rem;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.building-card h4 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.building-version {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 0.85rem;
+}
+
+/*Keep each resource beside its cost*/
+.building-price {
+    margin: 0;
+    padding-top: 0.65rem;
+    border-top: 1px solid #b39462;
+}
+
+.building-price div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.building-price dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/*Stack the artwork cards on narrow screens*/
+@media (max-width: 650px) {
+    .building-cards {
+        grid-template-columns: 1fr;
+    }
+}
