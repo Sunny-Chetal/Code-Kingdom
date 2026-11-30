@@ -1,6 +1,7 @@
 import PhaserGame from '../features/kingdom/PhaserGame'
 import DebugOverlay from '../features/debug/DebugOverlay'
 import KingdomInteractions from '../features/kingdom/KingdomInteractions'
+import ResourceBalance from '../features/kingdom/ResourceBalance'
 import {useState} from "react";
 import {useEffect} from "react";
 import {getCurrentUser, getKingdomState} from "../services/api.js";
@@ -61,6 +62,17 @@ export default function KingdomDashboard() {
 	}, [retryCount]);
 
 
+    function updateResources(resources) {
+        //Use the confirmed balances returned by the server
+        setKingdomState(previousState => {
+            if (!previousState) {
+                return previousState;
+            }
+
+            return {...previousState, resources};
+        });
+    }
+
 	function retryLoading() {
 		setIsLoading(true);
 		setLoadError(null);
@@ -112,7 +124,8 @@ export default function KingdomDashboard() {
 	return (
 		<main className="h-dvh w-full overflow-hidden">
 			<PhaserGame savedKingdom={kingdomState} />
-			<KingdomInteractions />
+			<KingdomInteractions onResourcesChange={updateResources} />
+			<ResourceBalance resources={kingdomState.resources} />
 			<DebugOverlay />
 			{isAdmin && (
 				<a

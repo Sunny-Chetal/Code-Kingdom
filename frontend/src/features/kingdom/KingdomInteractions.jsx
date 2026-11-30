@@ -5,7 +5,7 @@ import ChallengeExperience from '../learning/ChallengeExperience'
 import BuildingBrowser from './BuildingBrowser'
 
 //Manage the NPC dialogue, tutorials, challenges, and building browser
-export default function KingdomInteractions() {
+export default function KingdomInteractions({onResourcesChange}) {
 	const [isLearningOpen, setIsLearningOpen] = useState(false)
 	const [isChallengesOpen, setIsChallengesOpen] = useState(false)
 	const [isBuildingBrowserOpen, setIsBuildingBrowserOpen] = useState(false)
@@ -27,6 +27,7 @@ export default function KingdomInteractions() {
 				<ChallengeExperience
 					isOpen={isChallengesOpen}
 					onClose={() => setIsChallengesOpen(false)}
+					onResourcesChange={onResourcesChange}
 				/>
 			)}
 			<BuildingBrowser
