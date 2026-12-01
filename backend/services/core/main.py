@@ -13,6 +13,7 @@ from .schemas import (
     CodingQuestionUpdate,
     ProgressionRead,
 )
+from upload_challenges import seed_missing_challenges
 
 
 @asynccontextmanager
@@ -24,6 +25,7 @@ async def lifespan(app: FastAPI):  # Creates any missing tables on startup (unti
             conn.execute(text(
                 "ALTER TABLE coding_questions ADD COLUMN IF NOT EXISTS tier INTEGER NOT NULL DEFAULT 1"
             ))
+        seed_missing_challenges()
     except SQLAlchemyError:
         pass  # The health check reports the database as unavailable instead of crashing.
     yield

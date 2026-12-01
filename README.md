@@ -109,10 +109,10 @@ Activate the virtual environment:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the backend dependencies:
+Install the Python dependencies:
 
 ```powershell
-python -m pip install -r backend/requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Verify the installed dependencies:

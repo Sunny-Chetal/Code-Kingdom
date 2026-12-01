@@ -59,3 +59,8 @@ class CodingQuestionRecord(Base):  # Stores the coding questions administrators 
     @property
     def reward(self) -> int:  # Gold earned for this question, based on its difficulty.
         return DIFFICULTY_REWARDS[self.difficulty]
+
+class CodingQuestionSeedRecord(Base):  # Remembers which built-in challenge slugs were processed.
+    __tablename__ = "coding_question_seed_slugs"
+
+    slug: Mapped[str] = mapped_column(String(100), primary_key=True)
