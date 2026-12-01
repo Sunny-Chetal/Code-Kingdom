@@ -122,3 +122,11 @@
     margin: 0 0 1rem;
     font-weight: 700;
 }
+
+/*Insufficient funds and other refused purchases*/
+.building-purchase-refused {
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #9b3b2e;
+    background: #f3d2c4;
+    color: #7a2318;
+}
