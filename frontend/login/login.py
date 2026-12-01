@@ -344,6 +344,9 @@ def purchase_building(request: Request, purchase: BuildingPurchaseRequest):
     username = require_signed_in_username(request)
     try:
         return db.purchase_building(username, purchase.building_id)
+    except db.InsufficientResourcesError as error:
+        #409 tells the game the purchase was refused because of the balance (CK-42)
+        raise HTTPException(status_code=409, detail={"message": str(error), "missing": error.missing})
     except db.PurchaseError as error:
         raise HTTPException(status_code=400, detail=str(error))
     except LookupError:

@@ -1,5 +1,5 @@
 import uuid
-import psycopg
+from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 import db
@@ -63,4 +63,35 @@ def test_free_building_costs_nothing():  # CK-41
 def test_new_balances_are_saved():  # CK-41
     username = make_student(gold=50, gems=25, wood=100, buildings=["libraryI"])
     db.purchase_building(username, "libraryIIa")
+    assert db.get_kingdom_state(username)["resources"] == {"gold": 0, "gems": 0, "wood": 0}
+
+def test_refused_purchase_changes_nothing():  # CK-42
+    username = make_student(gold=40, gems=25, wood=90, buildings=["farmI"])
+    with pytest.raises(db.InsufficientResourcesError) as refused:
+        db.purchase_building(username, "farmIIa")  # Costs 50 gold, 25 gems, 100 wood.
+
+    assert refused.value.missing == {"gold": 10, "wood": 10}
+    kingdom = db.get_kingdom_state(username)
+    assert kingdom["resources"] == {"gold": 40, "gems": 25, "wood": 90}
+    assert kingdom["buildings"] == ["farmI"]
+
+def test_exact_amount_is_enough():  # CK-42: "meets or exceeds" the cost.
+    username = make_student(gold=50, gems=25, wood=100, buildings=["towerI"])
+    assert db.purchase_building(username, "towerIIa")["resources"] == {"gold": 0, "gems": 0, "wood": 0}
+
+def test_two_quick_purchases_cannot_overspend():  # CK-42
+    #Enough for one upgrade, not two; buying both at the same time must only succeed once
+    username = make_student(gold=50, gems=25, wood=100, buildings=["libraryI", "castleI"])
+
+    def buy(building_id):
+        try:
+            db.purchase_building(username, building_id)
+            return True
+        except db.InsufficientResourcesError:
+            return False
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(buy, ["libraryIIa", "castleIIa"]))
+
+    assert results.count(True) == 1
     assert db.get_kingdom_state(username)["resources"] == {"gold": 0, "gems": 0, "wood": 0}

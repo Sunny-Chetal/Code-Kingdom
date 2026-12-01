@@ -301,6 +301,12 @@ class PurchaseError(Exception):
     #A purchase the student is not allowed to make, with a message to show them
     pass
 
+class InsufficientResourcesError(PurchaseError):
+    #The student can't afford the building; missing says how much more of each resource they need
+    def __init__(self, message: str, missing: dict[str, int]):
+        super().__init__(message)
+        self.missing = missing
+
 def purchase_building(username: str, building_id: str) -> dict[str, dict[str, int] | list[str]]:
     #Buy a building version for the student if they have enough resources
     if building_id not in building_prices:
@@ -325,9 +331,10 @@ def purchase_building(username: str, building_id: str) -> dict[str, dict[str, in
             (username,)
         )
 
+        #FOR UPDATE locks the student's row, so two quick purchases can't both spend the same resources
         state = conn.execute(
             "SELECT gold, gems, wood, COALESCE(buildings, ARRAY[]::VARCHAR(40)[]) AS buildings "
-            "FROM users.stats WHERE username = %s",
+            "FROM users.stats WHERE username = %s FOR UPDATE",
             (username,)
         ).fetchone()
 
@@ -344,9 +351,10 @@ def purchase_building(username: str, building_id: str) -> dict[str, dict[str, in
         if building_id != level_one_id and current != level_one_id:
             raise PurchaseError(f"Your {building_type} is already upgraded.")
 
-        #Check the student's balance against the cost
-        if any(state[resource] < price[resource] for resource in price):
-            raise PurchaseError(f"Not enough resources to buy {label}.")
+        #Check the balance before buying; nothing is changed if the student can't afford it
+        missing = {resource: price[resource] - state[resource] for resource in price if state[resource] < price[resource]}
+        if missing:
+            raise InsufficientResourcesError(f"Not enough resources to buy {label}.", missing)
 
         #Replace the old version of this building with the new one and subtract the cost
         new_buildings = [building for building in owned if building != current] + [building_id]
