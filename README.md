@@ -63,7 +63,6 @@ Planned organization:
 - `.gitignore` — Files excluded from version control
 - `README.md` — Project information and setup instructions
 
-[TODO]
 
 ## Team Members
 
@@ -75,11 +74,11 @@ Planned organization:
 | Adhvikaa Radhamugundan | Developer |
 
 
-**Branch naming convention:** `<type>/<issue-id>-<short-description>`
+**Branch naming convention:** `<type>/[<issue-id>-]<short-description>` (e.g., `chore/challenge-import-template`; include an issue ID when one is assigned).
 
-**Commit message convention:** [TBD]
+**Commit message convention:** Start with a lowercase type prefix and a concise summary: `feat`, `fix`, `docs`, `chore`, `refactor`, or `test` (e.g., `docs: explain login environment setup`). Include an issue number when one is assigned.
 
-**Code review requirements:** [TBD]
+**Code review requirements:** Pull requests targeting `develop` do not require review. Pull requests targeting `main` require approval from at least one teammate who did not author the changes before merge.
 
 ## Getting Started
 
@@ -161,9 +160,31 @@ DATABASE_URL=postgresql+psycopg://<username>:<password>@127.0.0.1:5432/<database
 
 Ensure the username, password, and database name in the backend connection string match the values configured in the root `.env` file.
 
-Both `.env` files are excluded from Git tracking, allowing developers to configure their own local database credentials without committing them to the repository.
+Local `.env` files are excluded from Git tracking, allowing developers to configure their own database credentials and application secrets without committing them to the repository.
 
 The login portal uses this same `DATABASE_URL` and initializes its user tables from `backend/database/users.sql` when it starts.
+
+#### Configure the Login Environment
+
+The login service has its own environment template. From the project root, create the local file:
+
+```powershell
+Copy-Item frontend/login/.env.example frontend/login/.env
+```
+
+Open `frontend/login/.env` and replace both example values:
+
+- `SESSION_SECRET` — use a unique random value to sign session cookies. Generate one from the project root with:
+
+  ```powershell
+  python -c "import secrets; print(secrets.token_urlsafe(32))"
+  ```
+
+- `RESEND_API_KEY` — create a sending-only key in the [Resend dashboard](https://resend.com/api-keys) and paste it after `RESEND_API_KEY=`. See [Resend's API key documentation](https://resend.com/docs/dashboard/api-keys/introduction).
+
+The Resend key is only needed to send password-reset emails. Without it, the application can still run, but password-reset emails will not be sent. The current code uses `Acme <onboarding@resend.dev>` as the sender. For production email, verify a sending domain in Resend and update the sender address in `frontend/login/login.py`; see [Resend's verified-domain guide](https://resend.com/docs/dashboard/domains/introduction).
+
+`frontend/login/.env` is excluded by `.gitignore`. Keep the file and its values private; do not commit it.
 
 **Note:** PostgreSQL initializes its database user and password when the Docker database volume is first created. Changing the password in `.env` after initialization does not automatically change the existing database user's password. Existing installations must update the password within PostgreSQL as well.
 
