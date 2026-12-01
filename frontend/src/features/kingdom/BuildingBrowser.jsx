@@ -42,14 +42,23 @@ export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], o
         return 'Level II · Branch B';
     }
 
+    //Turns {gold: 50, gems: 25, wood: 100} into "50 gold, 25 gems, 100 wood", or "free"
+    function describePrice(price) {
+        const parts = ['gold', 'gems', 'wood']
+            .filter(resource => price[resource] > 0)
+            .map(resource => `${price[resource]} ${resource}`);
+        return parts.length > 0 ? parts.join(', ') : 'free';
+    }
+
     async function buyVersion(version) {
         setBuyingVersionId(version.id);
         setPurchaseMessage('');
         try {
             //The server checks the price, so the student can't buy something they can't afford
             const updatedKingdom = await purchaseBuilding(version.id);
+            //Updates the balances shown at the top of the screen too
             onKingdomChange?.(updatedKingdom);
-            setPurchaseMessage(`You bought ${version.label}!`);
+            setPurchaseMessage(`You bought ${version.label} for ${describePrice(version.price)}!`);
         } catch (error) {
             setPurchaseMessage(error.message);
         } finally {

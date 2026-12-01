@@ -340,7 +340,7 @@ def get_kingdom_state(request: Request):
 
 @app.post("/api/kingdom/purchase", response_model=KingdomStateResponse)
 def purchase_building(request: Request, purchase: BuildingPurchaseRequest):
-    #Buy a building version and return the updated kingdom (CK-40)
+    #Buy a building version, subtract its cost, and return the updated kingdom (CK-40, CK-41)
     username = require_signed_in_username(request)
     try:
         return db.purchase_building(username, purchase.building_id)

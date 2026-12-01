@@ -348,12 +348,12 @@ def purchase_building(username: str, building_id: str) -> dict[str, dict[str, in
         if any(state[resource] < price[resource] for resource in price):
             raise PurchaseError(f"Not enough resources to buy {label}.")
 
-        #Replace the old version of this building with the new one
+        #Replace the old version of this building with the new one and subtract the cost
         new_buildings = [building for building in owned if building != current] + [building_id]
         state = conn.execute(
-            "UPDATE users.stats SET buildings = %s WHERE username = %s "
-            "RETURNING gold, gems, wood, buildings",
-            (new_buildings, username)
+            "UPDATE users.stats SET buildings = %s, gold = gold - %s, gems = gems - %s, wood = wood - %s "
+            "WHERE username = %s RETURNING gold, gems, wood, buildings",
+            (new_buildings, price["gold"], price["gems"], price["wood"], username)
         ).fetchone()
 
         return {
