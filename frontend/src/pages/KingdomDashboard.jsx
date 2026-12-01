@@ -73,6 +73,11 @@ export default function KingdomDashboard() {
         });
     }
 
+    function updateKingdom(newState) {
+        //Use the confirmed resources and buildings returned by the server after a purchase
+        setKingdomState(previousState => ({...previousState, ...newState}));
+    }
+
 	function retryLoading() {
 		setIsLoading(true);
 		setLoadError(null);
@@ -124,7 +129,11 @@ export default function KingdomDashboard() {
 	return (
 		<main className="h-dvh w-full overflow-hidden">
 			<PhaserGame savedKingdom={kingdomState} />
-			<KingdomInteractions onResourcesChange={updateResources} />
+			<KingdomInteractions
+				kingdomState={kingdomState}
+				onResourcesChange={updateResources}
+				onKingdomChange={updateKingdom}
+			/>
 			<ResourceBalance resources={kingdomState.resources} />
 			<DebugOverlay />
 			{isAdmin && (

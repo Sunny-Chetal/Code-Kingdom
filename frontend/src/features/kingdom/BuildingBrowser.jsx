@@ -1,12 +1,17 @@
 import {useEffect, useState} from 'react'
 import LearningWindow from '../learning/LearningWindow'
 import {sendKingdomCommand} from './kingdomBridge'
+import {purchaseBuilding} from '../../services/api'
 import buildingCatalogue from './buildingCatalogue'
 import './BuildingBrowser.css'
 
 //Show the building browser window
-export default function BuildingBrowser({isOpen, onClose}) {
+export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], onKingdomChange}) {
     const [selectedBuildingId, setSelectedBuildingId] = useState('library');
+    //Message shown after a purchase succeeds or fails
+    const [purchaseMessage, setPurchaseMessage] = useState('');
+    //The version being bought, so its button can't be clicked twice
+    const [buyingVersionId, setBuyingVersionId] = useState(null);
 
     //Get the selected building and its versions
     const selectedBuilding = buildingCatalogue.find(building => building.id === selectedBuildingId);
@@ -37,6 +42,21 @@ export default function BuildingBrowser({isOpen, onClose}) {
         return 'Level II · Branch B';
     }
 
+    async function buyVersion(version) {
+        setBuyingVersionId(version.id);
+        setPurchaseMessage('');
+        try {
+            //The server checks the price, so the student can't buy something they can't afford
+            const updatedKingdom = await purchaseBuilding(version.id);
+            onKingdomChange?.(updatedKingdom);
+            setPurchaseMessage(`You bought ${version.label}!`);
+        } catch (error) {
+            setPurchaseMessage(error.message);
+        } finally {
+            setBuyingVersionId(null);
+        }
+    }
+
     function showPrice(price) {
         if (!price || price.gold === null || price.gems === null || price.wood === null) {
             return <p className="building-price">Price not set</p>;
@@ -59,6 +79,7 @@ export default function BuildingBrowser({isOpen, onClose}) {
         >
             <section className="learning-panel building-browser">
                 <p className="building-introduction">Choose a building to explore its designs.</p>
+                {purchaseMessage && <p className="building-purchase-message" role="status">{purchaseMessage}</p>}
 
                 {/* Choose which building versions to display */}
                 <div className="building-categories" role="group" aria-label="Building categories">
@@ -86,6 +107,18 @@ export default function BuildingBrowser({isOpen, onClose}) {
                             <h4>{version.label}</h4>
                             <p className="building-version">{getVersionLabel(version)}</p>
                             {showPrice(version.price)}
+                            {ownedBuildings.includes(version.id) ? (
+                                <p className="building-owned">Owned</p>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="building-buy"
+                                    disabled={buyingVersionId !== null}
+                                    onClick={() => buyVersion(version)}
+                                >
+                                    {buyingVersionId === version.id ? 'Buying...' : 'Buy'}
+                                </button>
+                            )}
                         </article>
                     ))}
                 </div>

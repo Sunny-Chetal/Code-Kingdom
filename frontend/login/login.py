@@ -45,6 +45,9 @@ class KingdomStateSaveRequest(BaseModel):
     resources: KingdomResources
     buildings: list[str]
 
+class BuildingPurchaseRequest(BaseModel):
+    building_id: str = Field(min_length=1, max_length=40)
+
 
 app = FastAPI()
 app.add_middleware(
@@ -334,6 +337,17 @@ def get_kingdom_state(request: Request):
         raise HTTPException(status_code=500, detail="Unable to load kingdom. Please try again.")
 
     return state
+
+@app.post("/api/kingdom/purchase", response_model=KingdomStateResponse)
+def purchase_building(request: Request, purchase: BuildingPurchaseRequest):
+    #Buy a building version and return the updated kingdom (CK-40)
+    username = require_signed_in_username(request)
+    try:
+        return db.purchase_building(username, purchase.building_id)
+    except db.PurchaseError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except LookupError:
+        raise HTTPException(status_code=401, detail="Unable to buy. Please sign in again.")
 
 @app.put("/api/kingdom-state", response_model=KingdomStateResponse)
 def save_kingdom_state(request: Request, state: KingdomStateSaveRequest):
