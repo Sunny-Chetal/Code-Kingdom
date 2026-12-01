@@ -49,3 +49,18 @@ def test_unknown_building_is_refused():  # CK-40
     username = make_student()
     with pytest.raises(db.PurchaseError):
         db.purchase_building(username, "dragonI")
+
+def test_purchase_subtracts_the_cost():  # CK-41
+    username = make_student(gold=130, gems=60, wood=250, buildings=["workshopI"])
+    kingdom = db.purchase_building(username, "workshopIIb")  # Costs 100 gold, 50 gems, 200 wood.
+    assert kingdom["resources"] == {"gold": 30, "gems": 10, "wood": 50}
+
+def test_free_building_costs_nothing():  # CK-41
+    username = make_student(gold=5, gems=5, wood=5)
+    kingdom = db.purchase_building(username, "castleI")
+    assert kingdom["resources"] == {"gold": 5, "gems": 5, "wood": 5}
+
+def test_new_balances_are_saved():  # CK-41
+    username = make_student(gold=50, gems=25, wood=100, buildings=["libraryI"])
+    db.purchase_building(username, "libraryIIa")
+    assert db.get_kingdom_state(username)["resources"] == {"gold": 0, "gems": 0, "wood": 0}
