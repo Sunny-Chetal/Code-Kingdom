@@ -97,3 +97,36 @@
         grid-template-columns: 1fr;
     }
 }
+
+/*Buy button and purchase result*/
+.building-buy {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+}
+
+.building-buy:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.building-owned {
+    margin: 0.75rem 0 0;
+    font-weight: 700;
+    text-align: center;
+    color: #49372f;
+}
+
+.building-purchase-message {
+    margin: 0 0 1rem;
+    font-weight: 700;
+}
+
+/*Insufficient funds and other refused purchases*/
+.building-purchase-refused {
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #9b3b2e;
+    background: #f3d2c4;
+    color: #7a2318;
+}

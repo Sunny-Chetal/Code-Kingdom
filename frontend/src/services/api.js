@@ -37,10 +37,30 @@ export async function getCurrentUser(signal) {
     return response.json()
 }
 
+//Buy a building version, e.g. 'libraryIIa'. Returns the updated {resources, buildings}
+export async function purchaseBuilding(buildingId) {
+    const response = await fetch(getLoginApiBaseUrl() + '/kingdom/purchase', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({building_id: buildingId}),
+    })
+    const body = await response.json().catch(() => ({}))
+    if (!response.ok) {
+        //Refused purchases send {message, missing}; other errors send a plain message
+        const message = body.detail?.message ?? (typeof body.detail === 'string' ? body.detail : 'HTTP ' + response.status)
+        const error = new Error(message)
+        error.status = response.status
+        error.missing = body.detail?.missing ?? null
+        throw error
+    }
+    return body
+}
+
 //Kingdom State
 export async function getKingdomState(signal){
         const response = await fetch(getLoginApiBaseUrl() + '/kingdom-state', {
-            credentials: 'include', signal,})
+            credentials: 'include', signal, cache: 'no-store'})
     if (!response.ok) {
         const body = await response.json().catch(() => ({}))
         const detail = Array.isArray(body.detail)

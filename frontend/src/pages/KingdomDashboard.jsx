@@ -1,10 +1,12 @@
 import PhaserGame from '../features/kingdom/PhaserGame'
 import DebugOverlay from '../features/debug/DebugOverlay'
 import KingdomInteractions from '../features/kingdom/KingdomInteractions'
+import {sendKingdomCommand} from '../features/kingdom/kingdomBridge'
+import {toKingdomSceneState} from '../features/kingdom/savedKingdom'
+import {useEffect, useRef, useState} from 'react'
+import {getKingdomState, saveKingdomState, getCurrentUser} from '../services/api.js'
+const TIMER_DURATION_SECONDS = 30 * 1
 import ResourceBalance from '../features/kingdom/ResourceBalance'
-import {useState} from "react";
-import {useEffect} from "react";
-import {getCurrentUser, getKingdomState} from "../services/api.js";
 
 export default function KingdomDashboard() {
 	//Store the loaded resources and building names, plus loading and error states
@@ -73,6 +75,17 @@ export default function KingdomDashboard() {
         });
     }
 
+    function updateKingdom(newState) {
+        //Use the confirmed resources and buildings returned by the server after a purchase
+        setKingdomState(previousState => ({...previousState, ...newState}));
+
+        //Convert the saved building names into the scene's format
+        const sceneState = toKingdomSceneState(newState);
+
+        //Update the buildings without restarting the game or moving the player
+        sendKingdomCommand({type: 'apply-state', state: sceneState});
+    }
+
 	function retryLoading() {
 		setIsLoading(true);
 		setLoadError(null);
@@ -124,7 +137,11 @@ export default function KingdomDashboard() {
 	return (
 		<main className="h-dvh w-full overflow-hidden">
 			<PhaserGame savedKingdom={kingdomState} />
-			<KingdomInteractions onResourcesChange={updateResources} />
+			<KingdomInteractions
+				kingdomState={kingdomState}
+				onResourcesChange={updateResources}
+				onKingdomChange={updateKingdom}
+			/>
 			<ResourceBalance resources={kingdomState.resources} />
 			<DebugOverlay />
 			{isAdmin && (
@@ -137,4 +154,47 @@ export default function KingdomDashboard() {
 			)}
 		</main>
 	)
+}
+
+function MyTimer() {
+	const [secondsRemaining, setSecondsRemaining] = useState(TIMER_DURATION_SECONDS)
+	const [saveError, setSaveError] = useState(null)
+	const secondsRemainingRef = useRef(TIMER_DURATION_SECONDS)
+
+	useEffect(() => {
+		const intervalId = window.setInterval(() => {
+			if (secondsRemainingRef.current <= 1) {
+				secondsRemainingRef.current = TIMER_DURATION_SECONDS
+				setSecondsRemaining(TIMER_DURATION_SECONDS)
+				getKingdomState()
+					.then(latestState => saveKingdomState(latestState))
+					.then(() => setSaveError(null))
+					.catch(error => {
+						setSaveError(
+							error instanceof Error ? error.message : 'Could not save kingdom state.'
+						)
+					})
+				return
+			}
+
+			secondsRemainingRef.current -= 1
+			setSecondsRemaining(secondsRemainingRef.current)
+		}, 1000)
+
+		return () => window.clearInterval(intervalId)
+	}, [])
+
+	const minutes = Math.floor(secondsRemaining / 60)
+	const seconds = String(secondsRemaining % 60).padStart(2, '0')
+
+	// Uncomment this To be able to see the timer In game
+	return (
+		<div className="absolute right-4 top-4 z-50 rounded bg-slate-950/80 px-3 py-2 font-mono text-lg text-white">
+			<div role="timer" aria-live="off">
+				{minutes}:{seconds}
+			</div>
+			{saveError && <p role="alert">Save failed: {saveError}</p>}
+		</div>
+	)
+	
 }

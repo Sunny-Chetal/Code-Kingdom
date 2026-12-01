@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from sqlalchemy.engine import make_url
 from psycopg.rows import dict_row
 from pwdlib import PasswordHash
-from kingdom_catalog import validate_building
+from kingdom_catalog import validate_building, building_types, building_prices
 
 # Uses 127.0.0.1 (avoids IPv6 timeout) and matches the project's Docker credentials
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -295,3 +295,76 @@ def save_kingdom_state(username: str, gold: int, gems: int, wood: int, buildings
         }
 
     return result
+
+
+class PurchaseError(Exception):
+    #A purchase the student is not allowed to make, with a message to show them
+    pass
+
+class InsufficientResourcesError(PurchaseError):
+    #The student can't afford the building; missing says how much more of each resource they need
+    def __init__(self, message: str, missing: dict[str, int]):
+        super().__init__(message)
+        self.missing = missing
+
+def purchase_building(username: str, building_id: str) -> dict[str, dict[str, int] | list[str]]:
+    #Buy a building version for the student if they have enough resources
+    if building_id not in building_prices:
+        raise PurchaseError(f"Unknown building {building_id}")
+
+    building_type = building_types[building_id]
+    level_one_id = building_type.lower() + "I"
+    price = building_prices[building_id]
+    #Readable name for messages, e.g. "libraryIIa" becomes "Library IIa"
+    label = building_type + " " + building_id[len(building_type):]
+
+    with psycopg.connect(DB_URI, row_factory=dict_row) as conn:
+        user = conn.execute(
+            "SELECT username FROM users.login WHERE username = %s",
+            (username,)
+        ).fetchone()
+        if not user:
+            raise LookupError(f"User {username} not found")
+
+        conn.execute(
+            "INSERT INTO users.stats (username) VALUES (%s) ON CONFLICT DO NOTHING",
+            (username,)
+        )
+
+        #FOR UPDATE locks the student's row, so two quick purchases can't both spend the same resources
+        state = conn.execute(
+            "SELECT gold, gems, wood, COALESCE(buildings, ARRAY[]::VARCHAR(40)[]) AS buildings "
+            "FROM users.stats WHERE username = %s FOR UPDATE",
+            (username,)
+        ).fetchone()
+
+        #Find the version of this building the student already has, if any
+        owned = state["buildings"]
+        current = next((building for building in owned if building_types.get(building) == building_type), None)
+
+        if current == building_id:
+            raise PurchaseError(f"You already own {label}.")
+        if building_id == level_one_id and current is not None:
+            raise PurchaseError(f"You already have a {building_type}.")
+        if building_id != level_one_id and current is None:
+            raise PurchaseError(f"Build {building_type} I before upgrading it.")
+        if building_id != level_one_id and current != level_one_id:
+            raise PurchaseError(f"Your {building_type} is already upgraded.")
+
+        #Check the balance before buying; nothing is changed if the student can't afford it
+        missing = {resource: price[resource] - state[resource] for resource in price if state[resource] < price[resource]}
+        if missing:
+            raise InsufficientResourcesError(f"Not enough resources to buy {label}.", missing)
+
+        #Replace the old version of this building with the new one and subtract the cost
+        new_buildings = [building for building in owned if building != current] + [building_id]
+        state = conn.execute(
+            "UPDATE users.stats SET buildings = %s, gold = gold - %s, gems = gems - %s, wood = wood - %s "
+            "WHERE username = %s RETURNING gold, gems, wood, buildings",
+            (new_buildings, price["gold"], price["gems"], price["wood"], username)
+        ).fetchone()
+
+        return {
+            "resources": {"gold": state["gold"], "gems": state["gems"], "wood": state["wood"]},
+            "buildings": state["buildings"],
+        }
