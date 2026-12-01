@@ -47,8 +47,11 @@ export async function purchaseBuilding(buildingId) {
     })
     const body = await response.json().catch(() => ({}))
     if (!response.ok) {
-        const error = new Error(typeof body.detail === 'string' ? body.detail : 'HTTP ' + response.status)
+        //Refused purchases send {message, missing}; other errors send a plain message
+        const message = body.detail?.message ?? (typeof body.detail === 'string' ? body.detail : 'HTTP ' + response.status)
+        const error = new Error(message)
         error.status = response.status
+        error.missing = body.detail?.missing ?? null
         throw error
     }
     return body
