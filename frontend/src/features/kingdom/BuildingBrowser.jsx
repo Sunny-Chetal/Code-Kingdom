@@ -10,6 +10,8 @@ export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], o
     const [selectedBuildingId, setSelectedBuildingId] = useState('library');
     //Message shown after a purchase succeeds or fails
     const [purchaseMessage, setPurchaseMessage] = useState('');
+    //True when the message is about a refused purchase, so it can be styled as a warning
+    const [isPurchaseRefused, setIsPurchaseRefused] = useState(false);
     //The version being bought, so its button can't be clicked twice
     const [buyingVersionId, setBuyingVersionId] = useState(null);
 
@@ -50,9 +52,18 @@ export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], o
         return parts.length > 0 ? parts.join(', ') : 'free';
     }
 
+    //Turns {gold: 10, wood: 50} into "You need 10 more gold and 50 more wood"
+    function describeMissing(missing) {
+        const parts = ['gold', 'gems', 'wood']
+            .filter(resource => missing[resource] > 0)
+            .map(resource => `${missing[resource]} more ${resource}`);
+        return 'You need ' + parts.join(' and ');
+    }
+
     async function buyVersion(version) {
         setBuyingVersionId(version.id);
         setPurchaseMessage('');
+        setIsPurchaseRefused(false);
         try {
             //The server checks the price, so the student can't buy something they can't afford
             const updatedKingdom = await purchaseBuilding(version.id);
@@ -60,7 +71,13 @@ export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], o
             onKingdomChange?.(updatedKingdom);
             setPurchaseMessage(`You bought ${version.label} for ${describePrice(version.price)}!`);
         } catch (error) {
-            setPurchaseMessage(error.message);
+            setIsPurchaseRefused(true);
+            //409 means the student couldn't afford it; the Buy button stays so they can try again later
+            if (error.status === 409 && error.missing) {
+                setPurchaseMessage(`Insufficient funds for ${version.label}. ${describeMissing(error.missing)}.`);
+            } else {
+                setPurchaseMessage(error.message);
+            }
         } finally {
             setBuyingVersionId(null);
         }
@@ -88,7 +105,14 @@ export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], o
         >
             <section className="learning-panel building-browser">
                 <p className="building-introduction">Choose a building to explore its designs.</p>
-                {purchaseMessage && <p className="building-purchase-message" role="status">{purchaseMessage}</p>}
+                {purchaseMessage && (
+                    <p
+                        className={isPurchaseRefused ? 'building-purchase-message building-purchase-refused' : 'building-purchase-message'}
+                        role={isPurchaseRefused ? 'alert' : 'status'}
+                    >
+                        {purchaseMessage}
+                    </p>
+                )}
 
                 {/* Choose which building versions to display */}
                 <div className="building-categories" role="group" aria-label="Building categories">
