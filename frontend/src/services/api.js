@@ -37,6 +37,23 @@ export async function getCurrentUser(signal) {
     return response.json()
 }
 
+//Buy a building version, e.g. 'libraryIIa'. Returns the updated {resources, buildings}
+export async function purchaseBuilding(buildingId) {
+    const response = await fetch(getLoginApiBaseUrl() + '/kingdom/purchase', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({building_id: buildingId}),
+    })
+    const body = await response.json().catch(() => ({}))
+    if (!response.ok) {
+        const error = new Error(typeof body.detail === 'string' ? body.detail : 'HTTP ' + response.status)
+        error.status = response.status
+        throw error
+    }
+    return body
+}
+
 //Kingdom State
 export async function getKingdomState(signal){
         const response = await fetch(getLoginApiBaseUrl() + '/kingdom-state', {
