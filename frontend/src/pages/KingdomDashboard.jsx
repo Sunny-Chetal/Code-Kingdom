@@ -1,6 +1,8 @@
 import PhaserGame from '../features/kingdom/PhaserGame'
 import DebugOverlay from '../features/debug/DebugOverlay'
 import KingdomInteractions from '../features/kingdom/KingdomInteractions'
+import {sendKingdomCommand} from '../features/kingdom/kingdomBridge'
+import {toKingdomSceneState} from '../features/kingdom/savedKingdom'
 import {useEffect, useRef, useState} from 'react'
 import {getKingdomState, saveKingdomState, getCurrentUser} from '../services/api.js'
 const TIMER_DURATION_SECONDS = 30 * 1
@@ -76,6 +78,12 @@ export default function KingdomDashboard() {
     function updateKingdom(newState) {
         //Use the confirmed resources and buildings returned by the server after a purchase
         setKingdomState(previousState => ({...previousState, ...newState}));
+
+        //Convert the saved building names into the scene's format
+        const sceneState = toKingdomSceneState(newState);
+
+        //Update the buildings without restarting the game or moving the player
+        sendKingdomCommand({type: 'apply-state', state: sceneState});
     }
 
 	function retryLoading() {
