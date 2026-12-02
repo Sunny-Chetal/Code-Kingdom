@@ -154,10 +154,12 @@ export default function KingdomDashboard() {
 					Admin Dashboard
 				</a>
 			)}
+			<MyTimer />
 		</main>
 	)
 }
 
+// Feature reference: periodically save kingdom state and show any persistence errors.
 function MyTimer() {
 	const [secondsRemaining, setSecondsRemaining] = useState(TIMER_DURATION_SECONDS)
 	const [saveError, setSaveError] = useState(null)

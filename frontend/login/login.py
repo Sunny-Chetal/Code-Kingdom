@@ -18,6 +18,9 @@ from starlette.middleware.sessions import SessionMiddleware
 
 import db
 
+# Official framework references: FastAPI form handling and Starlette sessions.
+# https://fastapi.tiangolo.com/tutorial/request-forms/
+# https://www.starlette.io/middleware/
 load_dotenv(override=True)
 import resend
 
@@ -94,6 +97,7 @@ def validate_password(password: str) -> str | None:
     return None
 
 
+# Feature reference: render the account portal, including login, signup, and reset forms.
 def render_base_page(content: str) -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -311,7 +315,7 @@ async def logout(request: Request):
     return RedirectResponse(url="/login", status_code=303)
 
 
-# --- Password Reset Flow ---
+# --- Authenticated game APIs ---
 
 def require_signed_in_username(request: Request) -> str:
     username = request.session.get("username")
@@ -397,6 +401,8 @@ def save_minigame_progress(request: Request, completion: MinigameCompletionReque
     return db.complete_minigame(username, completion.minigame_id)
 
 
+# Feature reference: request and confirm a time-limited password-reset link by email.
+# Resend Python SDK reference: https://resend.com/docs/send-with-python
 @app.get("/reset-password", response_class=HTMLResponse)
 async def reset_password_form(message: str = ""):
     return HTMLResponse(render_reset_password(message))
@@ -416,7 +422,7 @@ def handle_reset_password(email: str = Form(...)):
             "expires": datetime.now(timezone.utc) + timedelta(minutes=15)
         }
         
-        reset_link = f"http://localhost:8003/reset-password-confirm?token={token}"
+        reset_link = f"http://localhost:8002/reset-password-confirm?token={token}"
         print(f"--- DEBUG: Reset Link: {reset_link} ---")
         
         # Ensure API key is loaded
@@ -429,7 +435,8 @@ def handle_reset_password(email: str = Form(...)):
                 "from": "Acme <onboarding@resend.dev>",
                 "to": [email],
                 "subject": "Code Kingdom Password Reset",
-                "html": f"<strong>Click the link bellow to reset your password:</strong> <br><br> <a href='{reset_link}'>{reset_link}</a>"
+                "html": (f" Hello {user['username']}, \n <strong>Click the link bellow to reset your password:</strong> <br><br> <a href='{reset_link}'>{reset_link}</a>"
+                            )
             }
             
             email_response = resend.Emails.send(params)

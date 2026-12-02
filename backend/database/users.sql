@@ -1,5 +1,9 @@
+-- PostgreSQL references: table constraints and schema definition.
+-- https://www.postgresql.org/docs/current/ddl-constraints.html
+-- https://www.postgresql.org/docs/current/ddl-schemas.html
 CREATE SCHEMA IF NOT EXISTS users;
 
+-- Feature reference: store login identities with unique usernames and email addresses.
 CREATE TABLE IF NOT EXISTS users.login(
     username VARCHAR(255) PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -10,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users.login(
 ALTER TABLE users.login
     ADD COLUMN IF NOT EXISTS role VARCHAR(50) NOT NULL DEFAULT 'Student';
 
+-- Feature reference: persist each user's kingdom economy, buildings, and learning progress.
 CREATE TABLE IF NOT EXISTS users.stats(
     username VARCHAR(255) PRIMARY KEY,
     gold INT DEFAULT 0,
