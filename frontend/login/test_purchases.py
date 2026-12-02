@@ -1,7 +1,8 @@
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 import pytest
-
+# Reference: Learned how to check that an error happens from the pytest docs (https://docs.pytest.org/en/stable/how-to/assert.html)
+# Reference: Learned how to run two purchases at the same time from the Python docs (https://docs.python.org/3/library/concurrent.futures.html);
 import db
 
 # =========================================================

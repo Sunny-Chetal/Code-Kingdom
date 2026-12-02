@@ -80,7 +80,9 @@ async def forward_to_core(method: str, path: str, payload: dict | None = None):
         return Response(status_code=204)
     return response.json()
 
-
+# Reference: Learned how to ask the login service who is signed in from the HTTPX docs (https://www.python-httpx.org/async/)
+# Reference: Learned how to send back 401/403 errors from the FastAPI docs (https://fastapi.tiangolo.com/tutorial/handling-errors/)
+# Reference: Copied the cookie-passing idea from the progression route in this file
 async def get_signed_in_user(cookie: str) -> dict:  # Asks the login service who owns this login cookie.
     try:
         async with httpx.AsyncClient(timeout=10) as client:

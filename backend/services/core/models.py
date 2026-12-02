@@ -41,6 +41,7 @@ class CodingQuestionRecord(Base):  # Stores the coding questions administrators 
     starter_code: Mapped[str] = mapped_column(Text, nullable=False, default="")  # Code pre-filled in the editor.
     checks: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)  # Rules used to grade an answer.
     difficulty: Mapped[str] = mapped_column(String(20), nullable=False, default="easy")  # easy, medium or hard.
+    # Reference: Learned how to add a new column to the table from the SQLAlchemy docs (https://docs.sqlalchemy.org/en/20/orm/declarative_tables.html)
     # Progression tier: students unlock tier 1 first, then tier 2, and so on.
     tier: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
 

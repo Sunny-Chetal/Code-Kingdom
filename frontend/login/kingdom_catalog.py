@@ -19,7 +19,7 @@ building_types = {
     "marketIIa": "Market",
     "marketIIb": "Market"
 }
-
+#Reference: Prices copied from Sunny's buildingCatalogue.js;
 #Price of each building version, used to check purchases on the server
 #Must match the prices in frontend/src/features/kingdom/buildingCatalogue.js
 building_prices = {

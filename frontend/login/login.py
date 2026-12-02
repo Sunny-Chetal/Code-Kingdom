@@ -318,7 +318,7 @@ def require_signed_in_username(request: Request) -> str:
     if not username:
         raise HTTPException(status_code=401, detail="Sign in to save progress.")
     return username
-
+#Reference: Learned how to read who is signed in from the session from the Starlette docs (https://www.starlette.io/middleware/#sessionmiddleware); 
 @app.get("/api/me")
 def get_current_user(request: Request):  # Tells the game who is signed in and whether they are an administrator.
     username = require_signed_in_username(request)
@@ -341,7 +341,7 @@ def get_kingdom_state(request: Request):
         raise HTTPException(status_code=500, detail="Unable to load kingdom. Please try again.")
 
     return state
-
+#Reference: Learned how to read the request body from the FastAPI docs (https://fastapi.tiangolo.com/tutorial/body/)
 @app.post("/api/kingdom/purchase", response_model=KingdomStateResponse)
 def purchase_building(request: Request, purchase: BuildingPurchaseRequest):
     #Buy a building version, subtract its cost, and return the updated kingdom (CK-40, CK-41)

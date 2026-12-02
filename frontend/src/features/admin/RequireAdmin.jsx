@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import {getCurrentUser} from '../../services/api'
-
+// Reference: Learned how to check the user's role when the page loads from the React docs (https://react.dev/reference/react/useEffect)
 // Only shows its children to signed-in administrators; everyone else gets a message instead.
 export default function RequireAdmin({children}) {
 	const [status, setStatus] = useState('loading') // loading, admin, student, or signed-out
