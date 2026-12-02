@@ -7,6 +7,10 @@ from psycopg.rows import dict_row
 from pwdlib import PasswordHash
 from kingdom_catalog import validate_building, building_types, building_prices
 
+# Documentation references: Psycopg connections, parameters, and transactions:
+# https://www.psycopg.org/psycopg3/docs/basic/usage.html
+# Psycopg row factories: https://www.psycopg.org/psycopg3/docs/api/rows.html
+# Feature reference: shared PostgreSQL persistence for accounts and game progress.
 # Uses 127.0.0.1 (avoids IPv6 timeout) and matches the project's Docker credentials
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / "backend" / ".env")
@@ -18,6 +22,10 @@ DB_URI = (
 )
 
 hasher = PasswordHash.recommended()
+
+# PostgreSQL schema and constraint reference:
+# https://www.postgresql.org/docs/current/ddl-constraints.html
+# Feature reference: initialize account and stats tables without replacing existing data.
 def init_db():
     with psycopg.connect(DB_URI) as conn:
         conn.execute("CREATE SCHEMA IF NOT EXISTS users;")
@@ -63,6 +71,7 @@ def init_db():
                         ADD COLUMN IF NOT EXISTS buildings VARCHAR(40)[] NOT NULL DEFAULT '{}';
                     """)
 
+# Feature reference: account registration and login lookups; credentials are stored as hashes.
 def get_user_by_username(username: str):
     with psycopg.connect(DB_URI, row_factory=dict_row) as conn:
         user = conn.execute(
@@ -88,6 +97,7 @@ def create_user(username: str, password: str, email: str) -> bool:
     except psycopg.errors.UniqueViolation:
         return False
 
+# Feature reference: save and retrieve per-user tutorial and minigame completion progress.
 def get_completed_tutorial_ids(username: str) -> list[str]:
     with psycopg.connect(DB_URI) as conn:
         row = conn.execute(
@@ -122,6 +132,9 @@ def mark_minigame_completed(username: str, minigame_id: str) -> list[str]:
         ).fetchone()
         return row[0] if row else []
 
+# PostgreSQL references for ON CONFLICT upserts and FOR UPDATE row locking:
+# https://www.postgresql.org/docs/current/sql-insert.html
+# https://www.postgresql.org/docs/current/explicit-locking.html
 # What a student earns the first time they pass a challenge, by the question's difficulty.
 # Gold must match DIFFICULTY_REWARDS in backend/services/core/models.py (shown on the admin page).
 CHALLENGE_REWARDS = {
@@ -190,11 +203,14 @@ def mark_tutorial_completed(username: str, tutorial_id: str) -> list[str]:
         ).fetchone()
         return row[0] if row else []
 
+# Feature reference: validate a submitted password against the stored hash.
+# Password-hashing API reference: https://frankie567.github.io/pwdlib/
 def verify_password(user, password: str) -> bool:
     if not user or not user.get("password"):
         return False
     return hasher.verify(password, user["password"])
 
+# Feature reference: find and update account credentials during password recovery.
 def get_user_by_email(email: str):
     with psycopg.connect(DB_URI, row_factory=dict_row) as conn:
         user = conn.execute(
@@ -217,6 +233,7 @@ def update_user_password(username: str, new_password: str) -> bool:
         print(f"Error updating password for {username}: {e}")
         return False
 
+# Feature reference: load and save each user's kingdom resources and buildings.
 def get_kingdom_state(username: str) -> dict[str, dict[str, int] | list[str]]:
     with psycopg.connect(DB_URI, row_factory=dict_row) as conn:
         #Get correct user from the table and check if they exist using username
@@ -297,6 +314,7 @@ def save_kingdom_state(username: str, gold: int, gems: int, wood: int, buildings
     return result
 
 
+# Feature reference: validate building purchases and persist their costs and upgrades.
 class PurchaseError(Exception):
     #A purchase the student is not allowed to make, with a message to show them
     pass

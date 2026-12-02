@@ -8,6 +8,9 @@ import {getKingdomState, saveKingdomState, getCurrentUser} from '../services/api
 const TIMER_DURATION_SECONDS = 30 * 1
 import ResourceBalance from '../features/kingdom/ResourceBalance'
 
+// Feature reference: load a player's saved kingdom and connect it to the interactive game.
+// React hook references: https://react.dev/reference/react/useState
+// https://react.dev/reference/react/useEffect
 export default function KingdomDashboard() {
 	//Store the loaded resources and building names, plus loading and error states
 	const [kingdomState, setKingdomState] = useState(null);
@@ -64,6 +67,7 @@ export default function KingdomDashboard() {
 	}, [retryCount]);
 
 
+    // Feature reference: reconcile server-confirmed resource and building changes with the game state.
     function updateResources(resources) {
         //Use the confirmed balances returned by the server
         setKingdomState(previousState => {
@@ -152,10 +156,12 @@ export default function KingdomDashboard() {
 					Admin Dashboard
 				</a>
 			)}
+			<MyTimer />
 		</main>
 	)
 }
 
+// Feature reference: periodically save kingdom state and show any persistence errors.
 function MyTimer() {
 	const [secondsRemaining, setSecondsRemaining] = useState(TIMER_DURATION_SECONDS)
 	const [saveError, setSaveError] = useState(null)
