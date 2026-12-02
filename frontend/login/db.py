@@ -135,10 +135,9 @@ def mark_minigame_completed(username: str, minigame_id: str) -> list[str]:
         ).fetchone()
         return row[0] if row else []
 
-# PostgreSQL references for ON CONFLICT upserts and FOR UPDATE row locking:
-# https://www.postgresql.org/docs/current/sql-insert.html
-# https://www.postgresql.org/docs/current/explicit-locking.html
-# What a student earns the first time they pass a challenge, by the question's difficulty.
+
+#Reference: Learned how to stop a reward from being given twice (locking the student's row) from the PostgreSQL docs (https://www.postgresql.org/docs/current/explicit-locking.html)
+#Reference: Learned how database transactions work from the Psycopg docs (https://www.psycopg.org/psycopg3/docs/basic/transactions.html);
 # Gold must match DIFFICULTY_REWARDS in backend/services/core/models.py (shown on the admin page).
 CHALLENGE_REWARDS = {
     "easy": {"gold": 25, "wood": 10, "gems": 0},
