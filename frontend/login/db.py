@@ -135,7 +135,8 @@ def mark_minigame_completed(username: str, minigame_id: str) -> list[str]:
         return row[0] if row else []
 
 
-
+#Reference: Learned how to stop a reward from being given twice (locking the student's row) from the PostgreSQL docs (https://www.postgresql.org/docs/current/explicit-locking.html)
+#Reference: Learned how database transactions work from the Psycopg docs (https://www.psycopg.org/psycopg3/docs/basic/transactions.html);
 CHALLENGE_REWARDS = {
     "easy": {"gold": 25, "wood": 10, "gems": 0},
     "medium": {"gold": 50, "wood": 20, "gems": 0},
