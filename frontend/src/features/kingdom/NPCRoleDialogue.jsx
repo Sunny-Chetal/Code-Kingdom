@@ -13,10 +13,12 @@ const roles = {
 }
 
 export default function NPCRoleDialogue({onOpenTutorial, onOpenChallenges, onOpenBuildingShop}) {
+	// Reference: (https://react.dev/learn/state-a-components-memory)
 	const [dialogue, setDialogue] = useState(null)
 	const modal = useRef(null)
 	const openExperienceOnCloseRef = useRef(null) // Remembers which window to open after the dialogue closes.
 
+	// Reference: (https://react.dev/reference/react/useEffect)
 	useEffect(() => {
 		const unsubscribe = onKingdomDialogue(({npcId}) => {
 			const role = roles[npcId]
@@ -57,6 +59,7 @@ export default function NPCRoleDialogue({onOpenTutorial, onOpenChallenges, onOpe
 		openExperience?.()
 	}
 
+	// Reference: (https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)
 	return (
 		<dialog
 			ref={modal}

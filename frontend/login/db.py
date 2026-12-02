@@ -13,8 +13,10 @@ from kingdom_catalog import validate_building, building_types, building_prices
 # Feature reference: shared PostgreSQL persistence for accounts and game progress.
 # Uses 127.0.0.1 (avoids IPv6 timeout) and matches the project's Docker credentials
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# Reference: (https://github.com/theskumar/python-dotenv)
 load_dotenv(PROJECT_ROOT / "backend" / ".env")
 
+# Reference: (https://docs.python.org/3/library/os.html#os.getenv)
 DB_URI = (
     make_url(os.environ["DATABASE_URL"])
     .set(drivername="postgresql")
@@ -118,6 +120,7 @@ def mark_minigame_completed(username: str, minigame_id: str) -> list[str]:
     with psycopg.connect(DB_URI) as conn:
         row = conn.execute(
             """
+            -- Reference: (https://www.postgresql.org/docs/current/sql-insert.html)
             INSERT INTO users.stats AS existing_stats (username, minigames) 
             VALUES (%s, ARRAY[%s]::VARCHAR(40)[])
             ON CONFLICT (username) DO UPDATE
@@ -233,7 +236,7 @@ def update_user_password(username: str, new_password: str) -> bool:
         print(f"Error updating password for {username}: {e}")
         return False
 
-# Feature reference: load and save each user's kingdom resources and buildings.
+# Reference: Existing code within the file
 def get_kingdom_state(username: str) -> dict[str, dict[str, int] | list[str]]:
     with psycopg.connect(DB_URI, row_factory=dict_row) as conn:
         #Get correct user from the table and check if they exist using username

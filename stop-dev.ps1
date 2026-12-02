@@ -1,5 +1,5 @@
 # Code Kingdom - Development Shutdown
-
+# Reference: I had ChatGPT guide me through making this script to aid in stopping our project
 $root = $PSScriptRoot
 $pidFile = Join-Path $root ".dev-logs\processes.json"
 

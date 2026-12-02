@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
 
-//Keep collision boxes inside the visible building art
+//Reference: https://www.youtube.com/watch?v=hI_LS8bdkM4&t=2113s
+
+//Keep collision boxes inside the visible building art (AI helped me with Collision numbers)
 const BUILDING_COLLISIONS = {
     'library I': {x: 3, y: 48, width: 234, height: 144},
     'library IIa': {x: 0, y: 0, width: 240, height: 192},
@@ -191,6 +193,7 @@ export default class KingdomScene extends Phaser.Scene {
         building.setTexture(texture);
         building.setDisplaySize(width, height);
 
+        // Reference: https://docs.phaser.io/api-documentation/class/physics-arcade-staticbody
         //Reset the previous collision box before changing its size
         building.body.setOffset(0, 0);
         building.refreshBody();
@@ -551,6 +554,7 @@ export default class KingdomScene extends Phaser.Scene {
         this.physics.add.collider(this.player, this.buildings)
         this.physics.add.collider(this.player, this.npcs)
 
+        // Reference: https://docs.phaser.io/phaser/concepts/animations
         this.anims.create({
             key: 'player-walk-down',
             frames: this.anims.generateFrameNumbers('player', {frames: [0, 1, 2, 1]}),
@@ -581,6 +585,7 @@ export default class KingdomScene extends Phaser.Scene {
         })
     }
 
+    // Reference: https://docs.phaser.io/phaser/concepts/input
     setupControls(){
         this.movementKeys = this.input.keyboard.addKeys('W,A,S,D')
         this.interactionKey = this.input.keyboard.addKey('E')
@@ -588,6 +593,7 @@ export default class KingdomScene extends Phaser.Scene {
         this.cursor = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT')
     }
 
+     // Reference: https://docs.phaser.io/phaser/concepts/cameras
      setupCamera(){
         this.cameras.main.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels)
         this.cameras.main.startFollow(this.player)

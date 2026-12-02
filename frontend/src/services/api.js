@@ -4,6 +4,7 @@ function getLoginApiBaseUrl() {
     return window.location.protocol + '//' + window.location.hostname + ':8002/api'
 }
 
+// Reference: (https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
 export async function getBackendHealth(signal) {
     const response = await fetch(`${API_BASE_URL}/health`, {signal})
     if (!response.ok) {
@@ -27,6 +28,7 @@ export async function submitChallengeAnswer(challengeId, code) {
 
 //Signed-in user
 //Returns {username, role}; role is 'Student' or 'Admin'
+// Reference: (https://fastapi.tiangolo.com/tutorial/cors/)
 export async function getCurrentUser(signal) {
     const response = await fetch(getLoginApiBaseUrl() + '/me', {credentials: 'include', signal})
     if (!response.ok) {

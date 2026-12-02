@@ -30,6 +30,7 @@ export default function KingdomDashboard() {
 		return () => controller.abort();
 	}, []);
 
+	// Reference: https://react.dev/reference/react/useEffect
 	//Load saved progress when the dashboard opens or the user retries
 	useEffect(() => {
 		//Allow this request to be cancelled when the effect is cleaned up
@@ -67,7 +68,7 @@ export default function KingdomDashboard() {
 	}, [retryCount]);
 
 
-    // Feature reference: reconcile server-confirmed resource and building changes with the game state.
+    // Reference: https://react.dev/reference/react/useState
     function updateResources(resources) {
         //Use the confirmed balances returned by the server
         setKingdomState(previousState => {

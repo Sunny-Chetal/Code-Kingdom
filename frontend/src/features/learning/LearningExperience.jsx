@@ -6,11 +6,13 @@ import {getTutorialProgress, markTutorialCompleted} from '../../services/api'
 
 export default function LearningExperience({isOpen, onClose}) {
 	// State variable to track completed tutorials
+	// Reference: (https://react.dev/learn/state-a-components-memory)
 	const [completedTutorialIds, setCompletedTutorialIds] = useState([])
 	const [progressError, setProgressError] = useState('')
 	// Tracks a previously completed lesson being reviewed.
 	const [replayTutorialId, setReplayTutorialId] = useState(null)
 
+	// Reference: (https://react.dev/reference/react/useEffect)
 	useEffect(() => {
 		let isMounted = true
 		getTutorialProgress()
@@ -53,6 +55,7 @@ export default function LearningExperience({isOpen, onClose}) {
 		}
 	}
 
+	// Reference: For formatting like this, I had ChatGPT help format things correctly with colors/borders that looked good as well.
 	return (
 		<LearningWindow
 			isOpen={isOpen}
