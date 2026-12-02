@@ -37,6 +37,7 @@ class KingdomResources(BaseModel):
     gems: int = Field(strict=True, ge=0)
     wood: int = Field(strict=True, ge=0)
 
+# Reference: I mostly looked at Jordan's code and also this website https://fastapi.tiangolo.com/tutorial/body/
 class KingdomStateResponse(BaseModel):
     resources: KingdomResources
     buildings: list[str]
@@ -325,6 +326,7 @@ def get_current_user(request: Request):  # Tells the game who is signed in and w
         raise HTTPException(status_code=401, detail="Please sign in again.")
     return {"username": user["username"], "role": user["role"]}
 
+# Reference: I mostly looked at code in the file
 @app.get("/api/kingdom-state", response_model=KingdomStateResponse)
 def get_kingdom_state(request: Request):
     username = require_signed_in_username(request)

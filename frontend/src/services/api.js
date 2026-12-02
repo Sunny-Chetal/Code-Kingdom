@@ -58,6 +58,7 @@ export async function purchaseBuilding(buildingId) {
 }
 
 //Kingdom State
+// Reference: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
 export async function getKingdomState(signal){
         const response = await fetch(getLoginApiBaseUrl() + '/kingdom-state', {
             credentials: 'include', signal, cache: 'no-store'})

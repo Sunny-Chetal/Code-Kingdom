@@ -217,6 +217,7 @@ def update_user_password(username: str, new_password: str) -> bool:
         print(f"Error updating password for {username}: {e}")
         return False
 
+# Reference: Existing code within the file
 def get_kingdom_state(username: str) -> dict[str, dict[str, int] | list[str]]:
     with psycopg.connect(DB_URI, row_factory=dict_row) as conn:
         #Get correct user from the table and check if they exist using username
