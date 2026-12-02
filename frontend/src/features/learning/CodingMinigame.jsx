@@ -16,6 +16,7 @@ export default function CodingMinigame({
 	const workerRef = useRef(null) // Current Python worker, retained between renders.
 	const timeoutRef = useRef(null) // Timer used to stop long-running code.
 	const pendingGradeRef = useRef(null) // Holds the waiting submission's grading callbacks.
+	// Reference: (https://react.dev/learn/state-a-components-memory)
 	const [output, setOutput] = useState('') // Printed output or execution messages.
 	const [isRunning, setIsRunning] = useState(false) // Controls execution-button availability.
 	const [runtimeStatus, setRuntimeStatus] = useState('Loading Python...') // Tracks the python worker
@@ -25,6 +26,7 @@ export default function CodingMinigame({
 
 	const startWorker = useCallback(() => { // Creates and configures the Python worker.
 		// Vite resolves the worker file; module mode supports its Pyodide imports.
+		// Reference: (https://pyodide.org/en/stable/usage/webworker.html)
 		const worker = new Worker(
 			new URL('./workers/pythonWorker.js', import.meta.url),
 			{type: 'module'}
@@ -105,6 +107,7 @@ export default function CodingMinigame({
 		return worker
 	}, [])
 
+	// Reference: (https://react.dev/reference/react/useEffect)
 	useEffect(() => { // Starts Python when the panel mounts.
 		startWorker()
 
@@ -314,6 +317,7 @@ export default function CodingMinigame({
 	}
 
 	// State drives the editor, status, output, and controls; Close calls the parent’s onClose.
+	// Reference: For formatting like this, I had ChatGPT help format things correctly with colors/borders that looked good as well.
 	return (
 		<section className="learning-panel">
 			<h2 className="mb-4 text-2xl font-bold">

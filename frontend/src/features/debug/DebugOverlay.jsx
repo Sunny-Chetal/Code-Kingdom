@@ -2,8 +2,10 @@ import {useEffect, useState} from 'react'
 import BackendStatus from './BackendStatus'
 
 export default function DebugOverlay() {
+	// Reference: (https://react.dev/learn/state-a-components-memory)
 	const [isVisible, setIsVisible] = useState(false)
 
+	// Reference: (https://react.dev/reference/react/useEffect)
 	useEffect(() => {
 		function toggleDebug(event) {
 			// DEBUG SHORTCUT: Alt+C toggles connection information.

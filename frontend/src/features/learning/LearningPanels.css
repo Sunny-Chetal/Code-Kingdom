@@ -88,6 +88,7 @@
 }
 
 /* Dim the game behind the active window. */
+/* Reference: (https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors) */
 .learning-dialog::backdrop {
 	background: rgb(15 18 24 / 65%);
 }

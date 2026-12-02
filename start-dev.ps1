@@ -1,4 +1,6 @@
 # Code Kingdom - Development Startup
+# Reference: I had ChatGPT guide me through making this script to aid in starting our project
+
 [CmdletBinding()]
 param([switch]$NoBrowser)
 
@@ -25,10 +27,10 @@ if (Test-Path $pidFile) { throw 'Saved development processes found. Run .\stop-d
 
 # Apply the shared requirements on every start, including newly added login dependencies.
 Write-Host 'Checking Python dependencies...'
-& $python -m pip install --quiet --disable-pip-version-check -r (Join-Path $root 'backend\requirements.txt')
+& $python -m pip install --quiet --disable-pip-version-check -r (Join-Path $root 'requirements.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Check the output above and your internet connection.' }
 & $python -B -c 'from starlette.middleware.sessions import SessionMiddleware; from pwdlib import PasswordHash; PasswordHash.recommended()'
-if ($LASTEXITCODE -ne 0) { throw 'Login dependency verification failed. Check backend/requirements.txt and the Python environment.' }
+if ($LASTEXITCODE -ne 0) { throw 'Login dependency verification failed. Check requirements.txt and the Python environment.' }
 
 Push-Location $root
 try {

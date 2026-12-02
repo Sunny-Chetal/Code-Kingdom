@@ -6,8 +6,10 @@ import {toKingdomSceneState} from './savedKingdom'
 export default function PhaserGame({savedKingdom}) {
 	const container = useRef(null)
 	//Keep the loaded state for this game session
+	// Reference: https://react.dev/reference/react/useRef
 	const initialKingdom = useRef(savedKingdom)
 
+	// Reference: (https://react.dev/reference/react/useEffect)
 	useEffect(() => {
 		const loadedKingdom = initialKingdom.current;
 		const sceneState = toKingdomSceneState(loadedKingdom);

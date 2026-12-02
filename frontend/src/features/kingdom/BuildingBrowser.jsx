@@ -18,6 +18,7 @@ export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], o
     //Get the selected building and its versions
     const selectedBuilding = buildingCatalogue.find(building => building.id === selectedBuildingId);
 
+    // Reference: https://react.dev/reference/react/useEffect
     useEffect(() => {
         if (!isOpen) {
             return;

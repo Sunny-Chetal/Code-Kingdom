@@ -14,6 +14,7 @@ CORE_SERVICE_URL = os.getenv("CORE_SERVICE_URL", "http://127.0.0.1:8001")
 LOGIN_SERVICE_URL = os.getenv("LOGIN_SERVICE_URL", "http://127.0.0.1:8002").rstrip("/")
 
 app.add_middleware(
+    # Reference: (https://fastapi.tiangolo.com/tutorial/cors/)
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173",
                    "http://127.0.0.1:4173", ],

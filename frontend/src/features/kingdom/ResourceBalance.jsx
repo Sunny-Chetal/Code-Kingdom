@@ -1,5 +1,6 @@
 import './ResourceBalance.css'
 
+// Reference: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live
 //Display the student's saved resource balances
 export default function ResourceBalance({resources}) {
     return (

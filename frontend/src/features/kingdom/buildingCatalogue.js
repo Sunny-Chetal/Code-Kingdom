@@ -1,3 +1,4 @@
+// Reference: https://vite.dev/guide/assets.html
 import libraryI from '../../assets/kingdom/libraryI.png';
 import libraryIIa from '../../assets/kingdom/libraryIIa.png';
 import libraryIIb from '../../assets/kingdom/libraryIIb.png';

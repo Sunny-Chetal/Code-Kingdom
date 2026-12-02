@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // Prebundle the worker-only import before the editor opens to avoid a first-use reload.
+  // Reference: (https://vite.dev/guide/dep-pre-bundling.html)
   optimizeDeps: {
     include: ['pyodide'],
   },

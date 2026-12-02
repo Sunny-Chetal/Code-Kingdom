@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base
 
 
+# Reference: (https://docs.sqlalchemy.org/en/20/orm/declarative_tables.html)
 class ChallengeSubmissionRecord(Base):  # Defines a submission table using the shared database base.
     __tablename__ = "challenge_submissions"  # Table name in PostgreSQL.
 
@@ -59,3 +60,8 @@ class CodingQuestionRecord(Base):  # Stores the coding questions administrators 
     @property
     def reward(self) -> int:  # Gold earned for this question, based on its difficulty.
         return DIFFICULTY_REWARDS[self.difficulty]
+
+class CodingQuestionSeedRecord(Base):  # Remembers which built-in challenge slugs were processed.
+    __tablename__ = "coding_question_seed_slugs"
+
+    slug: Mapped[str] = mapped_column(String(100), primary_key=True)
