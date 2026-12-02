@@ -8,6 +8,9 @@ from fastapi.testclient import TestClient
 import db
 from login import app, validate_password
 
+# Official references: FastAPI TestClient with pytest and pytest test functions.
+# https://fastapi.tiangolo.com/tutorial/testing/
+# https://docs.pytest.org/en/stable/
 client = TestClient(app)
 
 # Edit these values before running this file directly.
@@ -44,6 +47,7 @@ def test_valid_password():
 # 2. Database Operations & Table Constraints
 # =========================================================
 
+# Feature reference: verify account creation and password-hash authentication.
 def test_db_create_and_verify_user():
     unique_user = f"user_{uuid.uuid4().hex[:6]}"
     unique_email = f"{unique_user}@example.com"
@@ -133,6 +137,7 @@ def test_unauthenticated_dashboard_redirect():
     assert response.status_code == 303
     assert response.headers["location"] == "/login"
 
+# Feature reference: cover signup, session login, protected dashboard access, and logout.
 def test_full_login_and_logout_flow():
     test_user = f"player_{uuid.uuid4().hex[:6]}"
     test_email = f"{test_user}@test.com"
@@ -167,7 +172,7 @@ def test_full_login_and_logout_flow():
     assert logout_res.status_code == 303
     assert logout_res.headers["location"] == "/login"
 
-# CAIO TEST ADDING GOLD ONLY 
+# Feature reference: manually verify that a kingdom resource update persists to PostgreSQL.
 
 def add_gold_only():
     if type(GOLD_TO_ADD) is not int or GOLD_TO_ADD < 0:
