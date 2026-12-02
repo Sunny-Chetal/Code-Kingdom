@@ -34,12 +34,14 @@ export default function Tutorial({
 	isReplay = false,
 	onReturnToCurrent,
 }) {
+	// Reference: (https://react.dev/learn/state-a-components-memory)
 	const [currentStep, setCurrentStep] = useState(0) // Index of the displayed step.
 	const lesson = tutorial.steps[currentStep] // Content for the selected step.
 	const isCompleted = completedTutorialIds.includes(tutorial.id) // Checks the parent’s completion list.
 	const isLastStep = currentStep === tutorial.steps.length - 1 // Allows completion on the final step.
 
 	// Navigation changes currentStep; the completion button calls onComplete with this tutorial’s ID.
+	// Reference: For formatting like this, I had ChatGPT help format things correctly with colors/borders that looked good as well.
 	return (
 		<section className="learning-panel">
 			<h2 className="mb-4 text-2xl font-bold">{isReplay ? 'Replay Tutorial' : 'Programming Tutorial'}</h2>

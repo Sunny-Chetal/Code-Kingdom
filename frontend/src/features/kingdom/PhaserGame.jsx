@@ -9,6 +9,7 @@ export default function PhaserGame({savedKingdom}) {
 	// Reference: https://react.dev/reference/react/useRef
 	const initialKingdom = useRef(savedKingdom)
 
+	// Reference: (https://react.dev/reference/react/useEffect)
 	useEffect(() => {
 		const loadedKingdom = initialKingdom.current;
 		const sceneState = toKingdomSceneState(loadedKingdom);

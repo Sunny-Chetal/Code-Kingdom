@@ -16,12 +16,14 @@ from .schemas import (
 from upload_challenges import seed_missing_challenges
 
 
+# Reference: (https://fastapi.tiangolo.com/advanced/events/)
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # Creates any missing tables on startup (until the team sets up Alembic).
     try:
         Base.metadata.create_all(bind=engine)
         # create_all does not add new columns to existing tables, so add the tier column here.
         with engine.begin() as conn:
+            # Reference: (https://www.postgresql.org/docs/current/sql-altertable.html)
             conn.execute(text(
                 "ALTER TABLE coding_questions ADD COLUMN IF NOT EXISTS tier INTEGER NOT NULL DEFAULT 1"
             ))
@@ -33,6 +35,7 @@ async def lifespan(app: FastAPI):  # Creates any missing tables on startup (unti
 
 app = FastAPI(title="Code Kingdom Core Service", lifespan=lifespan)
 
+# Reference: (https://fastapi.tiangolo.com/tutorial/first-steps/)
 @app.get("/health")
 def health():
     try:
@@ -56,6 +59,7 @@ def submit_answer(submission: ChallengeSubmission):  # Validates and stores a su
 
     try:
         # Commit the submission on success or roll back if a database operation fails.
+        # Reference: (https://docs.sqlalchemy.org/en/20/orm/session_basics.html)
         with SessionLocal.begin() as session:
             record = ChallengeSubmissionRecord(
                 challenge_id=submission.challenge_id.strip(),

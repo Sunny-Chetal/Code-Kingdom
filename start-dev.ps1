@@ -1,4 +1,6 @@
 # Code Kingdom - Development Startup
+# Reference: I had ChatGPT guide me through making this script to aid in starting our project
+
 [CmdletBinding()]
 param([switch]$NoBrowser)
 

@@ -108,6 +108,8 @@ def seed_missing_challenges() -> tuple[int, int]:
                 continue
 
             result = session.execute(
+                # Reference: (https://docs.sqlalchemy.org/en/20/dialects/postgresql.html#insert-on-conflict-upsert)
+                # Reference: (https://www.postgresql.org/docs/current/sql-insert.html)
                 postgres_insert(CodingQuestionRecord)
                 .values(**challenge.model_dump())
                 .on_conflict_do_nothing(index_elements=[CodingQuestionRecord.slug])

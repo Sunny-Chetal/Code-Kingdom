@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base
 
 
+# Reference: (https://docs.sqlalchemy.org/en/20/orm/declarative_tables.html)
 class ChallengeSubmissionRecord(Base):  # Defines a submission table using the shared database base.
     __tablename__ = "challenge_submissions"  # Table name in PostgreSQL.
 

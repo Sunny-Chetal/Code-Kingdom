@@ -26,6 +26,7 @@ resend.api_key = os.getenv("RESEND_API_KEY")
 
 
 
+# Reference: (https://docs.pydantic.dev/latest/concepts/models/)
 class TutorialCompletionRequest(BaseModel):
     tutorial_id: str = Field(min_length=1, max_length=40)
 
@@ -227,6 +228,7 @@ def render_new_password_form(token: str, message: str = "") -> str:
     return render_base_page(content)
 
 
+# Reference: (https://fastapi.tiangolo.com/tutorial/first-steps/)
 @app.get("/", response_class=HTMLResponse)
 @app.get("/login", response_class=HTMLResponse)
 async def login_form(message: str = ""):

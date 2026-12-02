@@ -10,6 +10,7 @@ import {
 
 // Shows database challenges and replay options in the Knight's separate window.
 export default function ChallengeExperience({isOpen, onClose, onResourcesChange}) {
+	// Reference: (https://react.dev/learn/state-a-components-memory)
 	const [completedChallengeIds, setCompletedChallengeIds] = useState([])
 	const [progression, setProgression] = useState(null)
 	const [activeChallenge, setActiveChallenge] = useState(null)
@@ -19,6 +20,7 @@ export default function ChallengeExperience({isOpen, onClose, onResourcesChange}
 	// Shown after a challenge is passed, e.g. "You earned 25 gold and 10 wood!"
 	const [rewardMessage, setRewardMessage] = useState('')
 
+	// Reference: (https://react.dev/reference/react/useEffect)
 	useEffect(() => {
 		if (!isOpen) {
 			return
@@ -121,6 +123,7 @@ export default function ChallengeExperience({isOpen, onClose, onResourcesChange}
 		onClose()
 	}
 
+	// Reference: For formatting like this, I had ChatGPT help format things correctly with colors/borders that looked good as well.
 	return (
 		<LearningWindow
 			isOpen={isOpen}

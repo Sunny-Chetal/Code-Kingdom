@@ -9,8 +9,10 @@ from kingdom_catalog import validate_building, building_types, building_prices
 
 # Uses 127.0.0.1 (avoids IPv6 timeout) and matches the project's Docker credentials
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# Reference: (https://github.com/theskumar/python-dotenv)
 load_dotenv(PROJECT_ROOT / "backend" / ".env")
 
+# Reference: (https://docs.python.org/3/library/os.html#os.getenv)
 DB_URI = (
     make_url(os.environ["DATABASE_URL"])
     .set(drivername="postgresql")
@@ -108,6 +110,7 @@ def mark_minigame_completed(username: str, minigame_id: str) -> list[str]:
     with psycopg.connect(DB_URI) as conn:
         row = conn.execute(
             """
+            -- Reference: (https://www.postgresql.org/docs/current/sql-insert.html)
             INSERT INTO users.stats AS existing_stats (username, minigames) 
             VALUES (%s, ARRAY[%s]::VARCHAR(40)[])
             ON CONFLICT (username) DO UPDATE

@@ -1,6 +1,8 @@
+// Reference: (https://pyodide.org/en/stable/usage/webworker.html)
 import {loadPyodide, version} from 'pyodide'
 
 // Load the Python runtime once when the worker starts.
+// Reference: (https://pyodide.org/en/stable/usage/api/js-api.html)
 const pythonReady = loadPyodide({
 	indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full/`,
 })
@@ -59,6 +61,7 @@ def check_structure(source, required_names): # Checks simple assignments and dir
     assigned = set() # Unique variable names assigned so far.
     printed = set() # Assigned variables used directly as print arguments.
 
+    # Reference: (https://docs.python.org/3/library/ast.html)
     for statement in ast.parse(source).body: # Inspect top-level statements in source order.
         if isinstance(statement, ast.Assign):
             for target in statement.targets:
