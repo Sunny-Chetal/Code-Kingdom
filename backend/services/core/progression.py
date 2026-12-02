@@ -1,5 +1,6 @@
 # Picks which coding questions a student sees, based on the challenges they have already passed.
 
+# Reference: Learned how to get the unique tiers in order from the Python docs (https://docs.python.org/3/library/functions.html#sorted)
 
 def current_progression(questions, completed_slugs):  # Returns (level, questions in that level, all completed?).
     tiers = sorted({question.tier for question in questions})  # Every tier that has questions, lowest first.
