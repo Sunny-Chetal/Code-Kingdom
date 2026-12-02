@@ -44,7 +44,7 @@ export default function BuildingBrowser({isOpen, onClose, ownedBuildings = [], o
 
         return 'Level II · Branch B';
     }
-
+     //Reference: Learned how to handle the Buy button click from the React docs (https://react.dev/learn/responding-to-events)
     //Turns {gold: 50, gems: 25, wood: 100} into "50 gold, 25 gems, 100 wood", or "free"
     function describePrice(price) {
         const parts = ['gold', 'gems', 'wood']
